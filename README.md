@@ -1,0 +1,140 @@
+[🇬🇧 English](README.md) | [🇫🇷 Français](README.fr.md)
+
+<div align="center">
+
+<img src="app/src/main/ic_launcher-playstore.png" alt="Mora app icon" width="130">
+
+# Mora Widget
+
+**Your pocket teammate, right on your Android home screen — powered by Gemini.**
+
+[![Release](https://img.shields.io/badge/Release-v1.0.0-289DCC?style=for-the-badge&labelColor=11151C)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&labelColor=11151C&logo=android&logoColor=white)](https://github.com/Jessy-JNKZ/MoraWidget)
+[![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&labelColor=11151C&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Gemini](https://img.shields.io/badge/AI-Gemini%20API-4285F4?style=for-the-badge&labelColor=11151C)](https://ai.google.dev/)
+
+[📥 Download the APK](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+
+</div>
+
+**Mora** is a virtual assistant that lives on your home screen: an interactive **native widget** (`RemoteViews`) plus a **companion app** (WebView) for longer chats. Ask her something without opening a thing — she calls you *Commander*.
+
+> ℹ️ Mora currently speaks **French**.
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/widget-idle.jpg" alt="Widget in idle mode: Mora centered with a soft radial fade"><br><sub><b>Idle</b> — Mora front and center</sub></td>
+    <td align="center" width="50%"><img src="screenshots/widget-thinking.jpg" alt="Widget thinking: loading ring around Mora while the request is sent"><br><sub><b>Thinking</b> — loading ring around the avatar</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/widget-split.jpg" alt="Widget in split mode: Mora on the left, chat bubbles on the right"><br><sub><b>Split</b> — Mora and the conversation</sub></td>
+    <td align="center"><img src="screenshots/widget-full-text.jpg" alt="Widget in full-text mode: chat bubbles across the whole width"><br><sub><b>Full-Text</b> — the whole width for reading</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/app-chat.jpg" alt="Companion app chat screen" width="300"><br><sub><b>Companion app</b> — full-screen chat</sub></td>
+    <td align="center" width="50%"><img src="screenshots/app-settings.jpg" alt="Companion app settings: Gemini API key and personality" width="300"><br><sub><b>Settings</b> — API key and personality</sub></td>
+  </tr>
+</table>
+
+---
+
+## 🎭 Mora's moods
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-idle.gif" alt="Animation of Mora resting" width="220"><br><sub><b>Idle</b></sub></td>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-travail.gif" alt="Animation of Mora working" width="220"><br><sub><b>Working</b></sub></td>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-celebration.gif" alt="Animation of Mora celebrating" width="220"><br><sub><b>Celebration</b></sub></td>
+  </tr>
+</table>
+
+---
+
+## ✨ Key Features
+
+- 🪟 **Three display modes**
+  - **Idle**: Mora large and centered, blended into the background with a **true-alpha radial fade** (`PorterDuff.Mode.DST_IN` + `RadialGradient`) — no hard rectangle edges.
+  - **Split**: Mora on the left, scrollable chat history on the right.
+  - **Full-Text**: tap any bubble to stretch the conversation across the whole widget.
+- 💬 **Native chat bubbles** — a `ListView` inside `RemoteViews`, Mora on the left, you on the right.
+- 🔄 **Automatic transitions** — sending a message leaves idle mode, about **30 seconds of inactivity** brings it back (`AlarmManager`), and `☰` switches modes by hand.
+- ⌨️ **Quick input** — an opaque input bar placed right above the keyboard (`WindowInsetsCompat.Type.ime()`); swipe the keyboard away and the bar closes with it.
+- ⏳ **Thinking animation** — a `ProgressBar` ring around the avatar while the API call runs.
+- 🗂️ **Shared history** — stored as JSON in `SharedPreferences`, visible in both the widget and the app, erasable with `🗑`.
+- 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings (`⚙`). It is stored on your device, unencrypted.
+- 🖼️ **Robust avatars** — saved by text alias (`"idle"`, `"travail"`, `"celebration"`), so a rebuild that shifts `R.drawable.*` IDs cannot break them.
+
+> Each message is sent to Gemini on its own: the history is displayed, but not sent back as context. The custom personality applies to the in-app chat; the widget uses its built-in one.
+
+---
+
+## 📋 Requirements
+
+| What | Detail |
+| --- | --- |
+| Android | 8.0 (API 26) or newer |
+| Network | Internet connection |
+| API key | A [Gemini API key](https://aistudio.google.com/apikey) |
+
+---
+
+## 🚀 Installation
+
+1. Download `app-release.apk` from the [**Releases**](https://github.com/Jessy-JNKZ/MoraWidget/releases) tab (`v1.0.0`).
+2. Install the APK on your Android device (allow installs from this source if asked).
+3. Open the **Mora** app, go to settings (`⚙`) and **save your Gemini API key**.
+4. Add the **Mora** widget to your home screen.
+
+---
+
+## 🛠 Build from Source
+
+You need a recent **Android Studio** with **JDK 17+** and the **Android SDK 37** platform.
+
+```powershell
+git clone https://github.com/Jessy-JNKZ/MoraWidget.git
+```
+
+Open the folder in Android Studio and let Gradle sync. Then, for a **debug** APK:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`.
+
+For a **signed release** APK: **Build ▸ Generate Signed App Bundle or APK ▸ APK**, pick your keystore, then the `release` variant.
+
+---
+
+## 🧱 Project Structure
+
+| File | Role |
+| --- | --- |
+| `app/src/main/java/com/mora/widget/MoraWidget.kt` | `AppWidgetProvider`: modes, idle timer, avatar fade |
+| `app/src/main/java/com/mora/widget/MoraWidgetService.kt` | Builds the chat bubbles of the widget list |
+| `app/src/main/java/com/mora/widget/InputActivity.kt` | Quick input overlay and Gemini call |
+| `app/src/main/java/com/mora/widget/MainActivity.kt` | Companion app: WebView and JavaScript bridge |
+| `app/src/main/assets/index.html` | Chat and settings interface of the app |
+| `app/src/main/res/layout/mora_widget.xml` | Widget layout |
+| `app/src/main/res/layout/activity_input.xml` | Input overlay layout |
+
+---
+
+## 👤 Author
+
+Developed by **Jessy JONKISZ**
+
+- GitHub: [@Jessy-JNKZ](https://github.com/Jessy-JNKZ)
+- X: [@JNKZJessy](https://x.com/JNKZJessy)
+
+---
+
+*Unofficial fan project, not affiliated with or endorsed by REDMAGIC or Google. The Mora character and artwork belong to their respective owners.*
