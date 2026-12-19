@@ -73,7 +73,11 @@ class MoraWidget : AppWidgetProvider() {
         val pending = goAsync()
         Handler(Looper.getMainLooper()).postDelayed({
             // Replié puis rouvert entre-temps : le réveil en cours a son propre délai.
-            if (MoraStore.slot(app) != Slot.WAKING) updateAllWidgets(app)
+            if (MoraStore.slot(app) != Slot.WAKING) {
+                // Fondu seulement si rien d'autre n'a changé pendant le réveil.
+                val uneventful = MoraStore.slot(app) == Slot.REST && MoraStore.mode(app) == MODE_SPLIT
+                updateAllWidgets(app, fadeFromWaking = uneventful)
+            }
             pending.finish()
         }, wakingMs(app) + 20)
     }
@@ -156,6 +160,18 @@ class MoraWidget : AppWidgetProvider() {
             }
         }
 
+        // L'image de départ du fondu est celle du réveil livré : une animation
+        // importée à sa place passe à la suite sans transition.
+        private fun fadeFromWaking(context: Context, target: RemoteViews): RemoteViews {
+            val waking = Appearance.widget(context).animationId(Slot.WAKING)
+            if (waking != BuiltInAnimation.REVEIL.id) return target
+            return RemoteViews(context.packageName, R.layout.transition_reveil).apply {
+                removeAllViews(R.id.mora_transition_target)
+                addView(R.id.mora_transition_target, target)
+                setInt(R.id.mora_transition, "setDisplayedChild", 1)
+            }
+        }
+
         private fun avatarViews(context: Context, animationId: String, speed: Int): RemoteViews {
             val frames = CustomAnimations.frames(context, animationId)
             if (frames.isNotEmpty()) {
@@ -215,7 +231,7 @@ class MoraWidget : AppWidgetProvider() {
             }
         }
 
-        fun updateAllWidgets(context: Context) {
+        fun updateAllWidgets(context: Context, fadeFromWaking: Boolean = false) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
             val mode = MoraStore.mode(context)
@@ -306,7 +322,11 @@ class MoraWidget : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.mora_widget).apply {
                     removeAllViews(R.id.mora_widget_avatar)
-                    addView(R.id.mora_widget_avatar, avatarViews(context, animationId, style.speed))
+                    val avatar = avatarViews(context, animationId, style.speed)
+                    addView(
+                        R.id.mora_widget_avatar,
+                        if (fadeFromWaking) fadeFromWaking(context, avatar) else avatar
+                    )
                     setChatList(context, this, id)
                     applyStyle(context, this, style)
                     setPendingIntentTemplate(R.id.mora_widget_list, expandTemplatePending)

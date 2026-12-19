@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondu enchaîné du réveil vers l'animation suivante : la dernière image du
+     réveil s'efface pendant que la cible apparaît (setDisplayedChild). -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mora_transition"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:inAnimation="@anim/mora_fade_in"
+    android:outAnimation="@anim/mora_fade_out">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+
+    <FrameLayout
+        android:id="@+id/mora_transition_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</ViewFlipper>
