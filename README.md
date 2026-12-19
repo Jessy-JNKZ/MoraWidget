@@ -49,9 +49,9 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-idle.gif" alt="Animation of Mora resting" width="220"><br><sub><b>Idle</b></sub></td>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-travail.gif" alt="Animation of Mora working" width="220"><br><sub><b>Working</b></sub></td>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-celebration.gif" alt="Animation of Mora celebrating" width="220"><br><sub><b>Celebration</b></sub></td>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-repos.webp" alt="Animation of Mora: Idle" width="220"><br><sub><b>Idle</b></sub></td>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-travail.webp" alt="Animation of Mora: Working" width="220"><br><sub><b>Working</b></sub></td>
+    <td align="center" width="33%"><img src="app/src/main/assets/mora-jeu.webp" alt="Animation of Mora: Playing" width="220"><br><sub><b>Playing</b></sub></td>
   </tr>
 </table>
 
@@ -132,7 +132,7 @@ For a **signed release** APK: **Build ▸ Generate Signed App Bundle or APK ▸ 
 | `app/src/main/java/com/mora/widget/MoraChat.kt` | Sending a message and running the request |
 | `app/src/main/java/com/mora/widget/MoraStore.kt` | History, state and settings |
 | `app/src/main/java/com/mora/widget/Gemini.kt` | Gemini API call |
-| `tools/extract_frames.sh` | Regenerates the widget frames from the GIFs (Git Bash + ImageMagick) |
+| `tools/build_animations.sh` | Turns the green-screen videos of `art/videos/` into widget and app animations (Git Bash, ffmpeg + ImageMagick) |
 | `app/src/main/java/com/mora/widget/MainActivity.kt` | Companion app: WebView and JavaScript bridge |
 | `app/src/main/assets/index.html` | Chat and settings interface of the app |
 | `app/src/main/res/layout/mora_widget.xml` | Widget layout |

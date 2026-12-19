@@ -74,7 +74,7 @@ class MoraWidget : AppWidgetProvider() {
         const val MODE_FULL_TEXT = 2  // Bulles pleine largeur
 
         const val JOB_IDLE = 2
-        private const val FRAME_MS = 167
+        private const val FRAME_MS = 100
 
         // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver
         // bien après le délai, une alarme exacte demande une autorisation.
@@ -136,7 +136,7 @@ class MoraWidget : AppWidgetProvider() {
                 }
             }
             // Animation livrée, ou repli si celle importée a été supprimée.
-            val animation = BuiltInAnimation.find(animationId) ?: BuiltInAnimation.IDLE
+            val animation = BuiltInAnimation.find(animationId) ?: BuiltInAnimation.REPOS
             return RemoteViews(context.packageName, animation.layout).apply {
                 setInt(R.id.mora_flipper, "setFlipInterval", FRAME_MS * 100 / speed)
             }

@@ -21,7 +21,9 @@ class WidgetStyle(
     private val animations: JSONObject?,
 ) {
     fun animationId(slot: Slot): String =
-        animations?.optString(slot.id)?.takeIf { it.isNotEmpty() } ?: slot.fallback.id
+        animations?.optString(slot.id)
+            ?.takeIf { it.startsWith("custom_") || BuiltInAnimation.find(it) != null }
+            ?: slot.fallback.id
 }
 
 /** La page de réglages enregistre tout l'aspect dans un seul objet JSON. */

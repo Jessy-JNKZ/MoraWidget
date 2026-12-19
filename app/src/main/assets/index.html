@@ -187,7 +187,7 @@
     repos: ['Rest', 'Repos'], reveil: ['Waking up', 'Réveil'], travail: ['Thinking', 'Réflexion'], erreur: ['Error', 'Erreur'],
     neutre: ['Neutral answer', 'Réponse neutre'], heureuse: ['Happy', 'Heureuse'], en_colere: ['Angry', 'En colère'], triste: ['Sad', 'Triste'],
     surprise: ['Surprised', 'Surprise'], jeu: ['Playful', 'Jeu'], creation: ['Creating', 'Création'],
-    b_idle: ['Idle', 'Repos'], b_travail: ['Working', 'Au travail'], b_celebration: ['Celebration', 'Célébration'], b_reveil: ['Wake-up', 'Réveil'], b_creation: ['Creation', 'Création'],
+    
   };
   const t = key => (TEXTS[key] || [key, key])[french ? 1 : 0];
 
@@ -243,6 +243,15 @@
     $('pendingName').textContent = file.name;
   }
 
+  // Les animations livrées montrent Mora en entier : la pastille cadre son visage.
+  // [centre horizontal, haut] de la tête, en %. Sans effet sur les GIF importés.
+  const FACES = { travail: [41, 3], triste: [53, 6], reveil: [50, 13], jeu: [50, 7] };
+  function zoomOnFace(img, url) {
+    const built = url.match(/mora-([a-z_]+)\.webp$/);
+    const [x, top] = (built && FACES[built[1]]) || [50, 3];
+    img.style.objectViewBox = built ? `inset(${top}% ${80 - x}% ${56 - top}% ${x - 20}%)` : 'none';
+  }
+
   function setImage(img, url) {
     if (img.getAttribute('src') !== url) img.src = url;
   }
@@ -253,7 +262,9 @@
     renderPending();
     const thinking = bridge.isThinking();
     $('status').textContent = t(thinking ? 'searching' : 'idle');
-    setImage($('avatar'), bridge.avatarUrl(waking && !thinking ? 'reveil' : ''));
+    const avatarUrl = bridge.avatarUrl(waking && !thinking ? 'reveil' : '');
+    setImage($('avatar'), avatarUrl);
+    zoomOnFace($('avatar'), avatarUrl);
   }
 
   function send() {
@@ -311,7 +322,7 @@
     });
   }
 
-  const animationName = a => a.custom ? a.name : t('b_' + a.id);
+  const animationName = a => a.custom ? a.name : t(a.id);
 
   function renderSlots() {
     const container = $('slots');
@@ -365,7 +376,7 @@
     $('pvUser').style.background = w.userBubble || w.accent || '#1b7fa8';
     $('pvMora').style.background = w.moraBubble || (light ? '#fff' : 'rgba(255,255,255,.2)');
     $('pvMora').style.color = w.text || (light ? '#16181d' : '#fff');
-    setImage($('pvImg'), bridge.animationUrl(animation || w.anim.repos || 'idle'));
+    setImage($('pvImg'), bridge.animationUrl(animation || w.anim.repos || 'repos'));
   }
 
   function renderSettings() {

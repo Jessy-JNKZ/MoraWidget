@@ -290,7 +290,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun animationUrl(id: String): String =
             if (CustomAnimations.gif(context, id) != null) "$CUSTOM_URL$id"
-            else "file:///android_asset/mora-${(BuiltInAnimation.find(id) ?: BuiltInAnimation.IDLE).id}.gif"
+            else "file:///android_asset/mora-${(BuiltInAnimation.find(id) ?: BuiltInAnimation.REPOS).id}.webp"
 
         @JavascriptInterface
         fun dictate() = onDictate()

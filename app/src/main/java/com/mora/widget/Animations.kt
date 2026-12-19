@@ -1,15 +1,21 @@
 package com.mora.widget
 
 /**
- * Catalogue des animations livrées. Pour en ajouter une : déposer
- * `assets/mora-<id>.gif`, l'ajouter à tools/extract_frames.sh, lancer le script,
- * puis l'inscrire ici.
+ * Catalogue des animations livrées, une par situation. Pour en ajouter une :
+ * déposer la vidéo sur fond vert dans art/videos/<id>.mp4, lancer
+ * tools/build_animations.sh, puis l'inscrire ici.
  */
 enum class BuiltInAnimation(val id: String, val layout: Int) {
-    IDLE("idle", R.layout.avatar_idle),
-    TRAVAIL("travail", R.layout.avatar_travail),
-    CELEBRATION("celebration", R.layout.avatar_celebration),
+    REPOS("repos", R.layout.avatar_repos),
     REVEIL("reveil", R.layout.avatar_reveil),
+    TRAVAIL("travail", R.layout.avatar_travail),
+    ERREUR("erreur", R.layout.avatar_erreur),
+    NEUTRE("neutre", R.layout.avatar_neutre),
+    HEUREUSE("heureuse", R.layout.avatar_heureuse),
+    EN_COLERE("en_colere", R.layout.avatar_en_colere),
+    TRISTE("triste", R.layout.avatar_triste),
+    SURPRISE("surprise", R.layout.avatar_surprise),
+    JEU("jeu", R.layout.avatar_jeu),
     CREATION("creation", R.layout.avatar_creation);
 
     companion object {
@@ -22,16 +28,16 @@ enum class BuiltInAnimation(val id: String, val layout: Int) {
  * l'utilisateur n'en a pas choisi une autre.
  */
 enum class Slot(val id: String, val fallback: BuiltInAnimation, val isEmotion: Boolean = false) {
-    REST("repos", BuiltInAnimation.IDLE),
+    REST("repos", BuiltInAnimation.REPOS),
     WAKING("reveil", BuiltInAnimation.REVEIL),
     THINKING("travail", BuiltInAnimation.TRAVAIL),
-    ERROR("erreur", BuiltInAnimation.IDLE),
-    NEUTRE("neutre", BuiltInAnimation.CELEBRATION, true),
-    HEUREUSE("heureuse", BuiltInAnimation.CELEBRATION, true),
-    EN_COLERE("en_colere", BuiltInAnimation.IDLE, true),
-    TRISTE("triste", BuiltInAnimation.IDLE, true),
-    SURPRISE("surprise", BuiltInAnimation.REVEIL, true),
-    JEU("jeu", BuiltInAnimation.REVEIL, true),
+    ERROR("erreur", BuiltInAnimation.ERREUR),
+    NEUTRE("neutre", BuiltInAnimation.NEUTRE, true),
+    HEUREUSE("heureuse", BuiltInAnimation.HEUREUSE, true),
+    EN_COLERE("en_colere", BuiltInAnimation.EN_COLERE, true),
+    TRISTE("triste", BuiltInAnimation.TRISTE, true),
+    SURPRISE("surprise", BuiltInAnimation.SURPRISE, true),
+    JEU("jeu", BuiltInAnimation.JEU, true),
     CREATION("creation", BuiltInAnimation.CREATION, true);
 
     companion object {
