@@ -3,6 +3,7 @@ package com.mora.widget
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -26,6 +27,7 @@ import org.json.JSONObject
 import kotlin.concurrent.thread
 
 private const val CUSTOM_URL = "https://mora.local/anim/"
+private const val FILE_URL = "https://mora.local/file/"
 private const val REQUEST_GIF = 1
 private const val REQUEST_SPEECH = 3
 
@@ -33,6 +35,12 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var root: FrameLayout
+    private val picker = AttachmentPicker(this) { chosen ->
+        if (chosen != null) {
+            MoraStore.pendingAttachment(this)?.let { Attachments.discard(this, it) }
+            MoraStore.setPendingAttachment(this, chosen)
+        }
+    }
 
     private val refresh = Runnable { webView.evaluateJavascript("refresh()", null) }
 
@@ -46,6 +54,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        picker.restore(savedInstanceState)
 
         val openSettings = intent.getBooleanExtra("open_settings", false)
         val url = if (openSettings) {
@@ -58,13 +67,18 @@ class MainActivity : Activity() {
             setBackgroundColor("#0F1115".toColorInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif, ::askNotifications, ::dictate), "AndroidBridge")
+            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif, ::askNotifications, ::dictate, ::attach), "AndroidBridge")
             webViewClient = object : WebViewClient() {
                 // Sert les GIF importés sans donner à la page l'accès aux fichiers.
                 override fun shouldInterceptRequest(
                     view: WebView, request: WebResourceRequest,
                 ): WebResourceResponse? {
                     val url = request.url.toString()
+                    if (url.startsWith(FILE_URL)) {
+                        val file = Attachments.file(applicationContext, url.removePrefix(FILE_URL))
+                            ?: return null
+                        return WebResourceResponse("image/jpeg", null, file.inputStream())
+                    }
                     if (!url.startsWith(CUSTOM_URL)) return null
                     val gif = CustomAnimations.gif(applicationContext, url.removePrefix(CUSTOM_URL))
                         ?: return null
@@ -111,6 +125,13 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun attach() = runOnUiThread { picker.show() }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        picker.save(outState)
+    }
+
     private fun dictate() = runOnUiThread { Speech.start(this, REQUEST_SPEECH) }
 
     private fun pickGif() = runOnUiThread {
@@ -122,6 +143,7 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (picker.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode == REQUEST_SPEECH) {
             val spoken = Speech.result(resultCode, data) ?: return
             // Mora répond déjà : le texte va dans le champ au lieu d'être perdu.
@@ -162,6 +184,7 @@ class MainActivity : Activity() {
         private val onImport: () -> Unit,
         private val onVoiceEnabled: () -> Unit,
         private val onDictate: () -> Unit,
+        private val onAttach: () -> Unit,
     ) {
 
         @JavascriptInterface
@@ -171,7 +194,39 @@ class MainActivity : Activity() {
         fun isThinking(): Boolean = MoraStore.isThinking(context)
 
         @JavascriptInterface
-        fun sendMessage(text: String): Boolean = MoraChat.send(context, text, fromWidget = false)
+        fun sendMessage(text: String): Boolean {
+            val attachment = MoraStore.pendingAttachment(context)
+            if (text.isBlank() && attachment == null) return false
+            val sent = MoraChat.send(context, text, fromWidget = false, attachment)
+            if (sent) MoraStore.setPendingAttachment(context, null)
+            return sent
+        }
+
+        @JavascriptInterface
+        fun attach() = onAttach()
+
+        @JavascriptInterface
+        fun getPendingAttachment(): String =
+            MoraStore.pendingAttachment(context)?.toJson()?.toString().orEmpty()
+
+        @JavascriptInterface
+        fun removePendingAttachment() {
+            MoraStore.pendingAttachment(context)?.let { Attachments.discard(context, it) }
+            MoraStore.setPendingAttachment(context, null)
+        }
+
+        /** Ouvre un fichier joint dans l'application du téléphone qui sait le lire. */
+        @JavascriptInterface
+        fun openAttachment(name: String, mime: String) {
+            val file = Attachments.file(context, name) ?: return
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(Attachments.uri(context, file), mime)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
 
         @JavascriptInterface
         fun clearHistory() {

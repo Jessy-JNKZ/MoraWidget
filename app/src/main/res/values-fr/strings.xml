@@ -27,4 +27,12 @@
     <string name="import_done">Animation importée.</string>
     <string name="speak">Parler à Mora</string>
     <string name="no_speech">La reconnaissance vocale n\'est pas disponible sur ce téléphone.</string>
+    <string name="attach">Ajouter une pièce jointe</string>
+    <string name="attach_camera">Appareil photo</string>
+    <string name="attach_photos">Photos</string>
+    <string name="attach_files">Fichiers</string>
+    <string name="attach_remove">Retirer la pièce jointe</string>
+    <string name="attach_unsupported">Mora sait lire les images, PDF, textes, sons et vidéos.</string>
+    <string name="attach_too_big">Fichier trop lourd (10 Mo maximum).</string>
+    <string name="attach_failed">Impossible d\'ajouter ce fichier.</string>
 </resources>

@@ -73,6 +73,8 @@
 - 😊 **Humeurs** — Gemini choisit une émotion avec chaque réponse et Mora joue l’animation correspondante.
 - 📥 **Tes propres animations** — import de GIF transparents.
 - 🔊 **Voix** — lecture facultative des réponses, avec le choix de la voix Gemini.
+- 📎 **Pièces jointes** — appareil photo, photos, PDF, texte, son ou vidéo (10 Mo maximum), visibles dans le widget et l’application.
+- 🎤 **Dictée** depuis le widget et l’application.
 - 🌍 **Français et anglais**, selon la langue du téléphone.
 
 > Les derniers messages sont envoyés à Gemini comme contexte, et ta personnalité personnalisée s'applique au widget comme à l'application.

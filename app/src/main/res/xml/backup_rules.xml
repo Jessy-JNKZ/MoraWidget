@@ -2,4 +2,6 @@
 <!-- Android 11 et antérieurs : la clé API ne quitte pas l'appareil. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="mora_secrets.xml" />
+    <exclude domain="file" path="attachments/" />
+    <exclude domain="file" path="animations/" />
 </full-backup-content>

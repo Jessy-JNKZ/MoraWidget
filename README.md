@@ -75,6 +75,8 @@
 - 😊 **Moods** — Gemini picks an emotion with each answer and Mora plays the matching animation.
 - 📥 **Your own animations** — import transparent GIFs.
 - 🔊 **Voice** — optional spoken answers with a choice of Gemini voices.
+- 📎 **Attachments** — camera, photos, PDF, text, audio or video (10 MB at most), shown in the widget and the app.
+- 🎤 **Dictation** from the widget and the app.
 - 🌍 **English and French**, following the phone language.
 
 > Each message is sent to Gemini on its own: the history is displayed, but not sent back as context. The custom personality applies to the in-app chat; the widget uses its built-in one.

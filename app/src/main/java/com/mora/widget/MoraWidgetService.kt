@@ -13,14 +13,31 @@ fun widgetMessages(context: Context): List<ChatMessage> =
         listOf(ChatMessage(ChatMessage.ROLE_MORA, context.getString(R.string.welcome)))
     }
 
-private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {
+private fun bubbleViews(context: Context, message: ChatMessage, showImage: Boolean): RemoteViews {
     val style = Appearance.widget(context)
     val views = RemoteViews(context.packageName, R.layout.widget_chat_item)
 
     if (message.isUser) {
         views.setViewVisibility(R.id.bubble_mora_container, View.GONE)
         views.setViewVisibility(R.id.bubble_user_container, View.VISIBLE)
-        views.setTextViewText(R.id.bubble_user_text, message.text)
+        // Vignette pour les images récentes, sinon une icône et le nom du fichier.
+        val attachment = message.attachment
+        val thumbnail = attachment?.takeIf { it.isImage && showImage }
+            ?.let { Attachments.thumbnail(context, it.file, 240) }
+        views.setViewVisibility(R.id.bubble_user_image, if (thumbnail != null) View.VISIBLE else View.GONE)
+        thumbnail?.let { views.setImageViewBitmap(R.id.bubble_user_image, it) }
+
+        val label = if (attachment != null && thumbnail == null) {
+            listOf(attachment.name, message.text).filter { it.isNotEmpty() }.joinToString("\n")
+        } else {
+            message.text
+        }
+        views.setTextViewCompoundDrawablesRelative(
+            R.id.bubble_user_text,
+            if (attachment != null && thumbnail == null) R.drawable.ic_file else 0, 0, 0, 0
+        )
+        views.setViewVisibility(R.id.bubble_user_text, if (label.isEmpty()) View.GONE else View.VISIBLE)
+        views.setTextViewText(R.id.bubble_user_text, label)
     } else {
         views.setViewVisibility(R.id.bubble_user_container, View.GONE)
         views.setViewVisibility(R.id.bubble_mora_container, View.VISIBLE)
@@ -35,8 +52,14 @@ private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {
     val fillInIntent = Intent().apply { action = MoraWidget.ACTION_EXPAND_TEXT }
     views.setOnClickFillInIntent(R.id.bubble_mora_container, fillInIntent)
     views.setOnClickFillInIntent(R.id.bubble_user_container, fillInIntent)
+    views.setOnClickFillInIntent(R.id.bubble_user_image, fillInIntent)
     return views
 }
+
+private const val MAX_THUMBNAILS = 4
+
+private fun recentImages(messages: List<ChatMessage>): Set<Int> =
+    messages.indices.filter { messages[it].attachment?.isImage == true }.takeLast(MAX_THUMBNAILS).toSet()
 
 /** Android 12+ : les bulles voyagent avec le widget, sans service. */
 @RequiresApi(31)
@@ -44,8 +67,9 @@ fun chatItems(context: Context, messages: List<ChatMessage>): RemoteViews.Remote
     val builder = RemoteViews.RemoteCollectionItems.Builder()
         .setViewTypeCount(1)
         .setHasStableIds(false)
+    val images = recentImages(messages)
     messages.forEachIndexed { index, message ->
-        builder.addItem(index.toLong(), bubbleViews(context, message))
+        builder.addItem(index.toLong(), bubbleViews(context, message, index in images))
     }
     return builder.build()
 }
@@ -72,7 +96,7 @@ class MoraChatFactory(private val context: Context) : RemoteViewsService.RemoteV
     }
 
     override fun getCount(): Int = messages.size
-    override fun getViewAt(position: Int): RemoteViews = bubbleViews(context, messages[position])
+    override fun getViewAt(position: Int): RemoteViews = bubbleViews(context, messages[position], position in recentImages(messages))
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
     override fun getItemId(position: Int): Long = position.toLong()

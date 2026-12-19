@@ -16,12 +16,13 @@ object MoraChat {
 
     /** Retourne false si une réponse est déjà en cours. */
     @Synchronized
-    fun send(context: Context, text: String, fromWidget: Boolean): Boolean {
+    fun send(context: Context, text: String, fromWidget: Boolean, attachment: Attachment? = null): Boolean {
         val app = context.applicationContext
         if (MoraStore.isThinking(app)) return false
 
         val requestId = System.currentTimeMillis()
-        MoraStore.append(app, ChatMessage(ChatMessage.ROLE_USER, text))
+        attachment?.let { Attachments.keep(app, it) }
+        MoraStore.append(app, ChatMessage(ChatMessage.ROLE_USER, text, attachment = attachment))
         MoraStore.setThinkingId(app, requestId)
         MoraStore.setSlot(app, Slot.THINKING)
         if (fromWidget) MoraStore.setMode(app, MoraWidget.MODE_SPLIT)
@@ -84,7 +85,7 @@ object MoraChat {
         val prompt = MoraStore.systemPrompt(context) + if (fromWidget) " " + context.getString(R.string.widget_hint) else ""
         try {
             val messages = conversationContext(MoraStore.history(context))
-            val answer = Gemini.generate(apiKey, prompt, messages)
+            val answer = Gemini.generate(context, apiKey, prompt, messages)
             finish(context, requestId, answer.text, answer.emotion)
             return answer.text
         } catch (e: Gemini.ApiException) {

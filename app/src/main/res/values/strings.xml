@@ -27,4 +27,12 @@
     <string name="import_done">Animation imported.</string>
     <string name="speak">Speak to Mora</string>
     <string name="no_speech">Speech recognition is not available on this phone.</string>
+    <string name="attach">Add an attachment</string>
+    <string name="attach_camera">Camera</string>
+    <string name="attach_photos">Photos</string>
+    <string name="attach_files">Files</string>
+    <string name="attach_remove">Remove attachment</string>
+    <string name="attach_unsupported">Mora can read images, PDF, text, audio and video.</string>
+    <string name="attach_too_big">File too large (10 MB at most).</string>
+    <string name="attach_failed">Could not add this file.</string>
 </resources>

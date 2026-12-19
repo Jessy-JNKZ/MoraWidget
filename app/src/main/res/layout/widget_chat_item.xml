@@ -32,11 +32,24 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="end"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/bubble_user_image"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:layout_marginBottom="2dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:maxWidth="140dp"
+            android:maxHeight="110dp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/bubble_user_text"
+            android:drawablePadding="4dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="28dp"

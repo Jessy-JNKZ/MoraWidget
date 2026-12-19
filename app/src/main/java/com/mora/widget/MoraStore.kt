@@ -5,7 +5,12 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class ChatMessage(val role: String, val text: String, val isError: Boolean = false) {
+data class ChatMessage(
+    val role: String,
+    val text: String,
+    val isError: Boolean = false,
+    val attachment: Attachment? = null,
+) {
     val isUser get() = role == ROLE_USER
 
     companion object {
@@ -53,6 +58,7 @@ object MoraStore {
                 role = item.optString("role", ChatMessage.ROLE_MORA),
                 text = item.optString("text").trim(),
                 isError = item.optBoolean("error"),
+                attachment = Attachment.from(item.optJSONObject("attachment")),
             )
         }
     } catch (_: Exception) {
@@ -64,9 +70,12 @@ object MoraStore {
     @Synchronized
     fun append(context: Context, message: ChatMessage) {
         val array = JSONArray()
-        (history(context) + message).takeLast(MAX_HISTORY).forEach {
+        val kept = (history(context) + message).takeLast(MAX_HISTORY)
+        Attachments.prune(context, kept.mapNotNull { it.attachment?.file }.toSet())
+        kept.forEach {
             val item = JSONObject().put("role", it.role).put("text", it.text)
             if (it.isError) item.put("error", true)
+            it.attachment?.let { a -> item.put("attachment", a.toJson()) }
             array.put(item)
         }
         prefs(context).edit().putString(KEY_HISTORY, array.toString()).apply()
@@ -76,6 +85,7 @@ object MoraStore {
     @Synchronized
     fun clearHistory(context: Context) {
         if (thinkingId(context) != 0L) setSlot(context, Slot.REST)
+        Attachments.prune(context, emptySet())
         prefs(context).edit().remove(KEY_HISTORY).remove(KEY_THINKING_ID).apply()
     }
 
@@ -104,6 +114,15 @@ object MoraStore {
 
     fun setThinkingId(context: Context, id: Long) {
         prefs(context).edit().putLong(KEY_THINKING_ID, id).apply()
+    }
+
+    // --- Pièce jointe choisie dans l'app, pas encore envoyée ---
+
+    fun pendingAttachment(context: Context): Attachment? = prefs(context).getString("pending_attachment", null)
+        ?.let { Attachment.from(JSONObject(it)) }
+
+    fun setPendingAttachment(context: Context, attachment: Attachment?) {
+        prefs(context).edit().putString("pending_attachment", attachment?.toJson()?.toString()).apply()
     }
 
     // --- Paramètres ---

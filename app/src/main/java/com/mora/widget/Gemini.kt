@@ -1,5 +1,6 @@
 package com.mora.widget
 
+import android.content.Context
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONException
@@ -20,7 +21,9 @@ object Gemini {
     class ApiException(val code: Int) : IOException("HTTP $code")
 
     /** Appel bloquant : à lancer hors du thread principal. */
-    fun generate(apiKey: String, systemPrompt: String, messages: List<ChatMessage>): Answer {
+    fun generate(context: Context, apiKey: String, systemPrompt: String, messages: List<ChatMessage>): Answer {
+        // Un seul fichier par requête, le plus récent : il reste disponible pour les questions suivantes.
+        val attached = messages.lastOrNull { it.attachment != null }
         val payload = JSONObject()
             .put("systemInstruction", JSONObject().put("parts", textParts(systemPrompt)))
             .put("generationConfig", emotionSchema())
@@ -29,12 +32,12 @@ object Gemini {
                     put(
                         JSONObject()
                             .put("role", if (it.isUser) "user" else "model")
-                            .put("parts", textParts(it.text))
+                            .put("parts", messageParts(context, it, it === attached))
                     )
                 }
             })
 
-        val text = JSONObject(post(ENDPOINT, apiKey, payload, readTimeout = 20_000))
+        val text = JSONObject(post(ENDPOINT, apiKey, payload, readTimeout = if (attached == null) 20_000 else 60_000))
             .getJSONArray("candidates").getJSONObject(0)
             .getJSONObject("content")
             .getJSONArray("parts").getJSONObject(0)
@@ -102,6 +105,24 @@ object Gemini {
                     .put("properties", JSONObject().put("reply", string).put("emotion", emotion))
                     .put("required", JSONArray().put("reply").put("emotion"))
             )
+    }
+
+    private fun messageParts(context: Context, message: ChatMessage, withFile: Boolean): JSONArray {
+        val parts = JSONArray()
+        val attachment = message.attachment
+        if (attachment != null) {
+            val file = if (withFile) Attachments.file(context, attachment.file) else null
+            parts.put(
+                if (file == null) JSONObject().put("text", "[${attachment.name}]")
+                else JSONObject().put(
+                    "inline_data", JSONObject()
+                        .put("mime_type", attachment.mime)
+                        .put("data", Base64.encodeToString(file.readBytes(), Base64.NO_WRAP))
+                )
+            )
+        }
+        if (message.text.isNotEmpty()) parts.put(JSONObject().put("text", message.text))
+        return parts
     }
 
     private fun textParts(text: String) = JSONArray().put(JSONObject().put("text", text))

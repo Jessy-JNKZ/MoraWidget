@@ -21,7 +21,10 @@ fun conversationContext(history: List<ChatMessage>): List<ChatMessage> {
     for (message in valid.takeLast(CONTEXT_SIZE).dropWhile { !it.isUser }) {
         val previous = merged.lastOrNull()
         if (previous?.role == message.role) {
-            merged[merged.lastIndex] = previous.copy(text = previous.text + "\n" + message.text)
+            merged[merged.lastIndex] = previous.copy(
+                text = previous.text + "\n" + message.text,
+                attachment = message.attachment ?: previous.attachment,
+            )
         } else {
             merged.add(message)
         }

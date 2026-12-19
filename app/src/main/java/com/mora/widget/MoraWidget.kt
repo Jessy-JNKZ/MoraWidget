@@ -154,7 +154,7 @@ class MoraWidget : AppWidgetProvider() {
 
             color(context, R.id.mora_widget_hint, "setTextColor", style.text, R.color.text_secondary)
             listOf(R.id.mora_widget_write, R.id.mora_widget_clear, R.id.mora_widget_toggle, R.id.mora_widget_settings,
-                R.id.mora_widget_mic)
+                R.id.mora_widget_mic, R.id.mora_widget_attach)
                 .forEach { color(context, it, "setColorFilter", style.text, R.color.text_secondary) }
             tint(R.id.mora_widget_buttons, "setBackgroundTintList", style.background)
             tint(R.id.mora_widget_input_bar, "setBackgroundTintList", style.background)
@@ -200,6 +200,15 @@ class MoraWidget : AppWidgetProvider() {
                 context, 7,
                 Intent(context, InputActivity::class.java).apply {
                     putExtra(InputActivity.EXTRA_VOICE, true)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val attachPending = PendingIntent.getActivity(
+                context, 8,
+                Intent(context, InputActivity::class.java).apply {
+                    putExtra(InputActivity.EXTRA_ATTACH, true)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -282,6 +291,7 @@ class MoraWidget : AppWidgetProvider() {
 
                     setOnClickPendingIntent(R.id.mora_widget_input_bar, inputPending)
                     setOnClickPendingIntent(R.id.mora_widget_mic, micPending)
+                    setOnClickPendingIntent(R.id.mora_widget_attach, attachPending)
                     setOnClickPendingIntent(R.id.mora_widget_avatar, appPending)
                     setOnClickPendingIntent(R.id.mora_widget_settings, settingsPending)
                     setOnClickPendingIntent(R.id.mora_widget_toggle, togglePending)
