@@ -69,6 +69,11 @@
 - 🔑 **Ta propre clé** — aucune clé API dans le code source : tu saisis la tienne dans les paramètres. Elle reste sur ton appareil, sans chiffrement, et exclue des sauvegardes.
 - 🎞️ **Widget animé** — un `ViewFlipper` joue 30 images par humeur (6 images/s), sans mise à jour périodique du widget.
 - 📐 **Redimensionnable**, avec thèmes clair et sombre et aperçu dans le sélecteur de widgets.
+- 🎨 **Personnalisable** — couleurs (sélecteur libre), opacité, vitesse d’animation et une animation par situation, pour le widget et l’application.
+- 😊 **Humeurs** — Gemini choisit une émotion avec chaque réponse et Mora joue l’animation correspondante.
+- 📥 **Tes propres animations** — import de GIF transparents.
+- 🔊 **Voix** — lecture facultative des réponses, avec le choix de la voix Gemini.
+- 🌍 **Français et anglais**, selon la langue du téléphone.
 
 > Les derniers messages sont envoyés à Gemini comme contexte, et ta personnalité personnalisée s'applique au widget comme à l'application.
 

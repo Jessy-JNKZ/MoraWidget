@@ -71,6 +71,11 @@
 - 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings. It is stored on your device, unencrypted, and excluded from backups.
 - 🎞️ **Animated widget** — a `ViewFlipper` plays 30 frames per mood (6 fps), with no periodic widget updates.
 - 📐 **Resizable**, with light and dark themes and a preview in the widget picker.
+- 🎨 **Customizable** — colors (free picker), opacity, animation speed and one animation per situation, for the widget and the app.
+- 😊 **Moods** — Gemini picks an emotion with each answer and Mora plays the matching animation.
+- 📥 **Your own animations** — import transparent GIFs.
+- 🔊 **Voice** — optional spoken answers with a choice of Gemini voices.
+- 🌍 **English and French**, following the phone language.
 
 > Each message is sent to Gemini on its own: the history is displayed, but not sent back as context. The custom personality applies to the in-app chat; the widget uses its built-in one.
 

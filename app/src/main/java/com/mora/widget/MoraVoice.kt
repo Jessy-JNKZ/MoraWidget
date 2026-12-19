@@ -117,7 +117,8 @@ class MoraVoiceService : Service() {
         thread {
             val answer = MoraChat.reply(applicationContext, requestId, fromWidget)
             val voice = MoraStore.voice(applicationContext)
-            if (answer != null && voice.enabled) {
+            // "Arrêter" ou un nouveau message pendant l’attente annulent la lecture.
+            if (startId == latestStartId && answer != null && voice.enabled) {
                 MoraSpeaker.speak(applicationContext, MoraStore.apiKey(applicationContext), answer, voice)
             }
             // Un message plus récent garde le service en vie.
