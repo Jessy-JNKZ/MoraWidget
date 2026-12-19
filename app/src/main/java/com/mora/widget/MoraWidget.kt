@@ -156,6 +156,8 @@ class MoraWidget : AppWidgetProvider() {
             listOf(R.id.mora_widget_write, R.id.mora_widget_clear, R.id.mora_widget_toggle, R.id.mora_widget_settings,
                 R.id.mora_widget_mic)
                 .forEach { color(context, it, "setColorFilter", style.text, R.color.text_secondary) }
+            tint(R.id.mora_widget_buttons, "setBackgroundTintList", style.background)
+            tint(R.id.mora_widget_input_bar, "setBackgroundTintList", style.background)
             tint(R.id.mora_widget_send, "setBackgroundTintList", style.accent, R.color.accent)
             tint(R.id.mora_thinking_ring, "setIndeterminateTintList", style.accent, R.color.accent)
         }
@@ -272,6 +274,8 @@ class MoraWidget : AppWidgetProvider() {
 
                     setViewVisibility(R.id.mora_widget_avatar_wrap, visibleIf(showAvatar))
                     setViewVisibility(R.id.mora_widget_history_wrap, visibleIf(showHistory))
+                    setViewVisibility(R.id.mora_widget_avatar_spacer, visibleIf(showAvatar && showHistory))
+                    setViewVisibility(R.id.mora_widget_text_spacer, visibleIf(showAvatar && showHistory))
                     setViewVisibility(R.id.mora_widget_input_bar, visibleIf(!short))
                     setViewVisibility(R.id.mora_widget_write, visibleIf(short))
                     setOnClickPendingIntent(R.id.mora_widget_write, inputPending)

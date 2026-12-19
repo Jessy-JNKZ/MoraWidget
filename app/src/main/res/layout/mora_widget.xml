@@ -13,6 +13,46 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_bg" />
 
+    <!-- Mora occupe toute la hauteur, sous les boutons et la barre de saisie -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/mora_widget_avatar_wrap"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <!-- Reçoit le ViewFlipper de l'état courant (voir MoraWidget) -->
+            <FrameLayout
+                android:id="@+id/mora_widget_avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Anneau de réflexion animé autour de l'avatar -->
+            <ProgressBar
+                android:id="@+id/mora_thinking_ring"
+                style="?android:attr/progressBarStyleLarge"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/accent"
+                android:padding="24dp"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Réserve la place des bulles pour que Mora reste à gauche -->
+        <FrameLayout
+            android:id="@+id/mora_widget_avatar_spacer"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35" />
+    </LinearLayout>
+
     <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -21,8 +61,11 @@
 
     <!-- Barre supérieure : bouton bascule modes + roue dentée -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/mora_widget_buttons"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:background="@drawable/widget_overlay"
         android:gravity="end|center_vertical"
         android:orientation="horizontal">
 
@@ -73,30 +116,12 @@
         android:gravity="center"
         android:orientation="horizontal">
 
+        <!-- Laisse la moitié gauche à Mora quand les bulles sont affichées -->
         <FrameLayout
-            android:id="@+id/mora_widget_avatar_wrap"
+            android:id="@+id/mora_widget_text_spacer"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1">
-
-            <!-- Reçoit le ViewFlipper de l'état courant (voir MoraWidget) -->
-            <FrameLayout
-                android:id="@+id/mora_widget_avatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <!-- Anneau de réflexion animé autour de l'avatar -->
-            <ProgressBar
-                android:id="@+id/mora_thinking_ring"
-                style="?android:attr/progressBarStyleLarge"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:indeterminateTint="@color/accent"
-                android:padding="4dp"
-                android:visibility="gone" />
-        </FrameLayout>
+            android:layout_weight="1" />
 
         <LinearLayout
             android:id="@+id/mora_widget_history_wrap"
@@ -126,7 +151,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="@drawable/widget_panel"
+        android:background="@drawable/widget_overlay"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"

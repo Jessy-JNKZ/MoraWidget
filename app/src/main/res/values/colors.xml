@@ -10,4 +10,5 @@
     <color name="bubble_mora_bg">#FFFFFF</color>
     <color name="bubble_mora_stroke">#1F000000</color>
     <color name="input_bg">#FFFFFF</color>
+    <color name="widget_overlay">#B3FFFFFF</color>
 </resources>
