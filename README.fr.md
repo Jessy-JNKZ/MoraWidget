@@ -58,18 +58,19 @@
 ## ✨ Fonctionnalités clés
 
 - 🪟 **Interface tri-mode**
-  - **Repos** : Mora centrée en grand format, fondue dans le décor par un **fondu radial en vraie transparence** (`PorterDuff.Mode.DST_IN` + `RadialGradient`) — aucune bordure rectangulaire nette.
+  - **Repos** : Mora centrée en grand format, **animée**, fondue dans le décor par un fondu radial.
   - **Split** : Mora à gauche, historique de conversation scrollable à droite.
   - **Plein texte** : un clic sur une bulle étend la conversation sur toute la largeur du widget.
 - 💬 **Bulles de tchat natives** — `ListView` dans `RemoteViews`, Mora à gauche, toi à droite.
-- 🔄 **Transitions automatiques** — l'envoi d'un message fait sortir du repos, environ **30 secondes d'inactivité** y ramènent (`AlarmManager`), et `☰` bascule entre les modes.
+- 🔄 **Transitions automatiques** — l'envoi d'un message fait sortir du repos, environ **30 secondes d'inactivité** y ramènent (`JobScheduler`), et le bouton menu bascule entre les modes.
 - ⌨️ **Saisie rapide intégrée** — barre opaque placée juste au-dessus du clavier (`WindowInsetsCompat.Type.ime()`) ; un swipe pour masquer le clavier et la barre se ferme avec lui.
 - ⏳ **Animation de réflexion** — anneau (`ProgressBar`) autour de l'avatar pendant l'appel API.
-- 🗂️ **Historique partagé** — stocké en JSON dans `SharedPreferences`, visible dans le widget comme dans l'application, effaçable avec `🗑`.
-- 🔑 **Ta propre clé** — aucune clé API dans le code source : tu saisis la tienne dans les paramètres (`⚙`). Elle reste stockée sur ton appareil, sans chiffrement.
-- 🖼️ **Avatars fiables** — enregistrés par alias textuel (`"idle"`, `"travail"`, `"celebration"`), pour qu'un décalage d'ID `R.drawable.*` à la recompilation ne les casse pas.
+- 🗂️ **Historique partagé** — les 100 derniers messages, identiques dans le widget et l'application, effaçables des deux côtés (deux touches sur la corbeille du widget).
+- 🔑 **Ta propre clé** — aucune clé API dans le code source : tu saisis la tienne dans les paramètres. Elle reste sur ton appareil, sans chiffrement, et exclue des sauvegardes.
+- 🎞️ **Widget animé** — un `ViewFlipper` joue 30 images par humeur (6 images/s), sans mise à jour périodique du widget.
+- 📐 **Redimensionnable**, avec thèmes clair et sombre et aperçu dans le sélecteur de widgets.
 
-> Chaque message est envoyé seul à Gemini : l'historique est affiché, mais pas renvoyé comme contexte. La personnalité personnalisée s'applique au tchat de l'application ; le widget utilise la sienne, intégrée.
+> Les derniers messages sont envoyés à Gemini comme contexte, et ta personnalité personnalisée s'applique au widget comme à l'application.
 
 ---
 
@@ -116,9 +117,13 @@ Pour un APK **release signé** : **Build ▸ Generate Signed App Bundle or APK �
 
 | Fichier | Rôle |
 | --- | --- |
-| `app/src/main/java/com/mora/widget/MoraWidget.kt` | `AppWidgetProvider` : modes, minuteur de repos, fondu de l'avatar |
+| `app/src/main/java/com/mora/widget/MoraWidget.kt` | `AppWidgetProvider` : modes, tailles, minuteur de repos |
 | `app/src/main/java/com/mora/widget/MoraWidgetService.kt` | Construit les bulles de la liste du widget |
-| `app/src/main/java/com/mora/widget/InputActivity.kt` | Barre de saisie rapide et appel Gemini |
+| `app/src/main/java/com/mora/widget/InputActivity.kt` | Barre de saisie rapide |
+| `app/src/main/java/com/mora/widget/MoraChat.kt` | Envoi d'un message et exécution de la requête |
+| `app/src/main/java/com/mora/widget/MoraStore.kt` | Historique, état et paramètres |
+| `app/src/main/java/com/mora/widget/Gemini.kt` | Appel à l'API Gemini |
+| `tools/extract_frames.sh` | Régénère les images du widget depuis les GIF (Git Bash + ImageMagick) |
 | `app/src/main/java/com/mora/widget/MainActivity.kt` | Application compagnon : WebView et pont JavaScript |
 | `app/src/main/assets/index.html` | Interface de tchat et de paramètres de l'application |
 | `app/src/main/res/layout/mora_widget.xml` | Mise en page du widget |

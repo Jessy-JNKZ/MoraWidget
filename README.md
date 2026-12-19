@@ -19,7 +19,7 @@
 
 **Mora** is a virtual assistant that lives on your home screen: an interactive **native widget** (`RemoteViews`) plus a **companion app** (WebView) for longer chats. Ask her something without opening a thing — she calls you *Commander*.
 
-> ℹ️ Mora currently speaks **French**.
+> The last messages are sent to Gemini as context, and your custom personality applies to both the widget and the app.
 
 ---
 
@@ -60,16 +60,17 @@
 ## ✨ Key Features
 
 - 🪟 **Three display modes**
-  - **Idle**: Mora large and centered, blended into the background with a **true-alpha radial fade** (`PorterDuff.Mode.DST_IN` + `RadialGradient`) — no hard rectangle edges.
+  - **Idle**: Mora large and centered, **animated**, blended into the background with a radial fade.
   - **Split**: Mora on the left, scrollable chat history on the right.
   - **Full-Text**: tap any bubble to stretch the conversation across the whole widget.
 - 💬 **Native chat bubbles** — a `ListView` inside `RemoteViews`, Mora on the left, you on the right.
-- 🔄 **Automatic transitions** — sending a message leaves idle mode, about **30 seconds of inactivity** brings it back (`AlarmManager`), and `☰` switches modes by hand.
+- 🔄 **Automatic transitions** — sending a message leaves idle mode, about **30 seconds of inactivity** brings it back (`JobScheduler`), and the menu button switches modes by hand.
 - ⌨️ **Quick input** — an opaque input bar placed right above the keyboard (`WindowInsetsCompat.Type.ime()`); swipe the keyboard away and the bar closes with it.
 - ⏳ **Thinking animation** — a `ProgressBar` ring around the avatar while the API call runs.
-- 🗂️ **Shared history** — stored as JSON in `SharedPreferences`, visible in both the widget and the app, erasable with `🗑`.
-- 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings (`⚙`). It is stored on your device, unencrypted.
-- 🖼️ **Robust avatars** — saved by text alias (`"idle"`, `"travail"`, `"celebration"`), so a rebuild that shifts `R.drawable.*` IDs cannot break them.
+- 🗂️ **Shared history** — the last 100 messages, identical in the widget and the app, erasable from both (tap the widget trash twice).
+- 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings. It is stored on your device, unencrypted, and excluded from backups.
+- 🎞️ **Animated widget** — a `ViewFlipper` plays 30 frames per mood (6 fps), with no periodic widget updates.
+- 📐 **Resizable**, with light and dark themes and a preview in the widget picker.
 
 > Each message is sent to Gemini on its own: the history is displayed, but not sent back as context. The custom personality applies to the in-app chat; the widget uses its built-in one.
 
@@ -118,9 +119,13 @@ For a **signed release** APK: **Build ▸ Generate Signed App Bundle or APK ▸ 
 
 | File | Role |
 | --- | --- |
-| `app/src/main/java/com/mora/widget/MoraWidget.kt` | `AppWidgetProvider`: modes, idle timer, avatar fade |
+| `app/src/main/java/com/mora/widget/MoraWidget.kt` | `AppWidgetProvider`: modes, sizes, idle timer |
 | `app/src/main/java/com/mora/widget/MoraWidgetService.kt` | Builds the chat bubbles of the widget list |
-| `app/src/main/java/com/mora/widget/InputActivity.kt` | Quick input overlay and Gemini call |
+| `app/src/main/java/com/mora/widget/InputActivity.kt` | Quick input overlay |
+| `app/src/main/java/com/mora/widget/MoraChat.kt` | Sending a message and running the request |
+| `app/src/main/java/com/mora/widget/MoraStore.kt` | History, state and settings |
+| `app/src/main/java/com/mora/widget/Gemini.kt` | Gemini API call |
+| `tools/extract_frames.sh` | Regenerates the widget frames from the GIFs (Git Bash + ImageMagick) |
 | `app/src/main/java/com/mora/widget/MainActivity.kt` | Companion app: WebView and JavaScript bridge |
 | `app/src/main/assets/index.html` | Chat and settings interface of the app |
 | `app/src/main/res/layout/mora_widget.xml` | Widget layout |
