@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône thématique : l'étoile de Mora. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28L60.5,45.1L78.7,46L64.5,57.4L69.3,75L54,65L38.7,75L43.5,57.4L29.3,46L47.5,45.1Z" />
+</vector>

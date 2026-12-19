@@ -8,7 +8,10 @@ import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.core.graphics.toColorInt
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 
 class MainActivity : Activity() {
@@ -36,7 +39,6 @@ class MainActivity : Activity() {
         }
 
         webView = WebView(this).apply {
-            fitsSystemWindows = true
             setBackgroundColor("#0F1115".toColorInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -45,7 +47,22 @@ class MainActivity : Activity() {
             loadUrl(url)
         }
 
-        setContentView(webView)
+        // Android 15+ dessine sous les barres système : on réserve leur place
+        // (et celle du clavier) autour de la WebView.
+        val root = FrameLayout(this).apply {
+            setBackgroundColor("#0F1115".toColorInt())
+            addView(webView)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(root)
     }
 
     override fun onStart() {
