@@ -6,7 +6,7 @@
 
 **Your pocket teammate, right on your Android home screen — powered by Gemini.**
 
-[![Release](https://img.shields.io/badge/Release-v1.1-289DCC?style=for-the-badge&labelColor=11151C)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.1.1-289DCC?style=for-the-badge&labelColor=11151C)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&labelColor=11151C&logo=android&logoColor=white)](https://github.com/Jessy-JNKZ/MoraWidget)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&labelColor=11151C&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Gemini](https://img.shields.io/badge/AI-Gemini%20API-4285F4?style=for-the-badge&labelColor=11151C)](https://ai.google.dev/)
@@ -108,7 +108,7 @@
 
 ## 🚀 Installation
 
-1. Download `morawidget.apk` from the [**Releases**](https://github.com/Jessy-JNKZ/MoraWidget/releases) tab (`v1.1`).
+1. Download `morawidget.apk` from the [**Releases**](https://github.com/Jessy-JNKZ/MoraWidget/releases) tab (`v1.1.1`).
 2. Install the APK on your Android device (allow installs from this source if asked).
 3. Open the **Mora** app, go to settings (`⚙`) and **save your Gemini API key**.
 4. Add the **Mora** widget to your home screen.
