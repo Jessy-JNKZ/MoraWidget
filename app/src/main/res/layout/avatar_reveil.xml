@@ -245,119 +245,185 @@
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_39" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_40" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_41" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_42" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_43" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_44" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_45" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_46" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_47" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_48" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
-        android:src="@drawable/mora_reveil_38" />
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_reveil_49" />
 </ViewFlipper>

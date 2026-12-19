@@ -558,7 +558,7 @@
   migrateSettings();
   applyApp(savedAppearance().app);
   refresh();
-  setTimeout(() => { waking = false; refresh(); }, 3900);
+  setTimeout(() => { waking = false; refresh(); }, 5000);
 
   // Ouvre les paramètres automatiquement si lancé depuis la roue dentée du widget
   if (location.hash === '#settings') openSettings();

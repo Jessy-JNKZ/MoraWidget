@@ -46,7 +46,7 @@ extract() {
 reorder_waking() {
     mkdir "$1/ordre"
     local i=0 f
-    for f in $(seq -w 35 50) $(seq -w 1 23); do
+    for f in $(seq -w 24 50) $(seq -w 1 23); do
         i=$((i + 1))
         cp "$1/$f.png" "$1/ordre/$(printf %02d "$i").png"
     done

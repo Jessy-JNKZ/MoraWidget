@@ -11,7 +11,7 @@ enum class BuiltInAnimation(
     val holdsLastFrame: Boolean = false,
 ) {
     REPOS("repos", R.layout.avatar_repos, frameMs = 166, frameCount = 30),
-    REVEIL("reveil", R.layout.avatar_reveil, frameCount = 39, holdsLastFrame = true),
+    REVEIL("reveil", R.layout.avatar_reveil, holdsLastFrame = true),
     TRAVAIL("travail", R.layout.avatar_travail),
     ERREUR("erreur", R.layout.avatar_erreur),
     NEUTRE("neutre", R.layout.avatar_neutre),
