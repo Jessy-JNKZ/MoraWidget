@@ -94,16 +94,21 @@ class MoraWidget : AppWidgetProvider() {
         /** Sous la limite de 10 s d'un récepteur. */
         const val MAX_WAKING_MS = 9_000L
 
-        /** Durée d'un passage de l'animation de réveil, une image de moins pour ne pas reboucler. */
+        /**
+         * Durée d'un passage de l'animation de réveil. Sans dernière image
+         * prolongée, on coupe une image plus tôt pour ne pas reboucler.
+         */
         fun wakingMs(context: Context): Long {
             val style = Appearance.widget(context)
             val id = style.animationId(Slot.WAKING)
             val frames = CustomAnimations.frames(context, id)
+            val builtIn = BuiltInAnimation.find(id) ?: BuiltInAnimation.REPOS
             val (count, frameMs) =
-                if (frames.isNotEmpty()) frames.size to CustomAnimations.frameDuration(context, id)
-                else (BuiltInAnimation.find(id) ?: BuiltInAnimation.REPOS).let { it.frameCount to it.frameMs }
+                if (frames.isNotEmpty()) frames.size - 1 to CustomAnimations.frameDuration(context, id)
+                else if (builtIn.holdsLastFrame) builtIn.frameCount to builtIn.frameMs
+                else builtIn.frameCount - 1 to builtIn.frameMs
             val interval = frameMs * 100L / style.speed
-            return ((count - 1) * interval).coerceIn(500L, MAX_WAKING_MS)
+            return (count * interval).coerceIn(500L, MAX_WAKING_MS)
         }
 
         // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver

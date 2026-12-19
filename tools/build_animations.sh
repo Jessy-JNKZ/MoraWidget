@@ -41,6 +41,30 @@ extract() {
     magick mogrify -crop "$box" +repage "$2/*.png"
 }
 
+# Le réveil ne se joue qu'une fois. Sa vidéo boucle (elle se rendort puis
+# rebâille) : on la fait commencer endormie et finir les yeux frottés.
+reorder_waking() {
+    mkdir "$1/ordre"
+    local i=0 f
+    for f in $(seq -w 35 50) $(seq -w 1 23); do
+        i=$((i + 1))
+        cp "$1/$f.png" "$1/ordre/$(printf %02d "$i").png"
+    done
+    rm "$1"/*.png
+    mv "$1"/ordre/*.png "$1"
+    rmdir "$1/ordre"
+}
+
+# Un bloc du ViewFlipper montrant le drawable $1.
+image_view() {
+    echo '    <ImageView'
+    echo '        android:layout_width="match_parent"'
+    echo '        android:layout_height="match_parent"'
+    echo '        android:contentDescription="@string/mora"'
+    echo '        android:scaleType="fitCenter"'
+    echo "        android:src=\"@drawable/$1\" />"
+}
+
 if [ $# -eq 0 ]; then
     for video in art/videos/*.mp4; do set -- "$@" "$(basename "${video%.*}")"; done
 fi
@@ -57,6 +81,14 @@ for mood in "$@"; do
     if [ "$size" -gt 288 ]; then
         tmp="$work/$mood-widget"
         extract "$fps" "$tmp" 1440
+    fi
+
+    # hold : répétitions de la dernière image, pour que la boucle ne reparte pas
+    # avant que le widget passe à l'animation suivante.
+    hold=0
+    if [ "$mood" = reveil ]; then
+        reorder_waking "$app"
+        hold=20
     fi
 
     rm -f "$DRAWABLE/mora_${mood}_"*.webp
@@ -76,16 +108,10 @@ for mood in "$@"; do
     for frame in "$tmp"/*.png; do
         name=$(printf "mora_%s_%02d" "$mood" "$n")
         magick "$frame" -resize "${size}x$size" -quality 85 -define webp:alpha-quality=90 "$DRAWABLE/$name.webp"
-        {
-            echo '    <ImageView'
-            echo '        android:layout_width="match_parent"'
-            echo '        android:layout_height="match_parent"'
-            echo '        android:contentDescription="@string/mora"'
-            echo '        android:scaleType="fitCenter"'
-            echo "        android:src=\"@drawable/$name\" />"
-        } >> "$xml"
+        image_view "$name" >> "$xml"
         n=$((n + 1))
     done
+    for ((i = 0; i < hold; i++)); do image_view "$name" >> "$xml"; done
     echo '</ViewFlipper>' >> "$xml"
 
     magick -dispose Background -delay 1x$APP_FPS "$app"/*.png -resize 480x480 -loop 0 \
