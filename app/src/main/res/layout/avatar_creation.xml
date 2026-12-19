@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/extract_frames.sh : ne pas modifier à la main. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoStart="true"
+    android:flipInterval="167">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_00" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_01" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_02" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_03" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_04" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_05" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_06" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_07" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_08" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_09" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_10" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_11" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_12" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_13" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_14" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_15" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_16" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_17" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_18" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_19" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_20" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_21" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_22" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_23" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_24" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_25" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_26" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_27" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_28" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/mora"
+        android:scaleType="fitCenter"
+        android:src="@drawable/mora_creation_29" />
+</ViewFlipper>

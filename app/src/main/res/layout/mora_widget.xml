@@ -48,13 +48,11 @@
             android:layout_height="match_parent"
             android:layout_weight="1">
 
-            <ImageView
+            <!-- Reçoit le ViewFlipper de l'état courant (voir MoraWidget) -->
+            <FrameLayout
                 android:id="@+id/mora_widget_avatar"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="Mora"
-                android:scaleType="fitCenter"
-                android:src="@drawable/mora_celebration" />
+                android:layout_height="match_parent" />
 
             <!-- Anneau de réflexion animé autour de l'avatar -->
             <ProgressBar

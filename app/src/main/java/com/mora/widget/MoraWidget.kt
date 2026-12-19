@@ -7,15 +7,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
@@ -73,38 +64,10 @@ class MoraWidget : AppWidgetProvider() {
 
         private const val IDLE_TIMEOUT_MS = 30_000L // 30 secondes
 
-        fun resolveAvatarRes(name: String?): Int {
-            return when (name) {
-                "travail" -> R.drawable.mora_travail
-                "idle" -> R.drawable.mora_idle
-                "celebration" -> R.drawable.mora_celebration
-                else -> R.drawable.mora_celebration
-            }
-        }
-
-        fun createSoftEdgeBitmap(context: Context, resId: Int): Bitmap {
-            val src = BitmapFactory.decodeResource(context.resources, resId)
-            val width = src.width
-            val height = src.height
-
-            val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(output)
-            canvas.drawBitmap(src, 0f, 0f, null)
-
-            // Masque radial en vraie transparence (alpha) : aucune bordure nette
-            val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
-                shader = RadialGradient(
-                    width / 2f,
-                    height / 2f,
-                    minOf(width, height) * 0.50f,
-                    intArrayOf(Color.BLACK, Color.BLACK, Color.TRANSPARENT),
-                    floatArrayOf(0f, 0.62f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-            }
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), maskPaint)
-            return output
+        fun resolveAvatarLayout(name: String?): Int = when (name) {
+            "travail" -> R.layout.avatar_travail
+            "idle" -> R.layout.avatar_idle
+            else -> R.layout.avatar_celebration
         }
 
         fun scheduleIdleReset(context: Context) {
@@ -145,8 +108,7 @@ class MoraWidget : AppWidgetProvider() {
 
             // Résolution par nom (String) et non plus par ID numérique Int
             val avatarName = prefs.getString("current_avatar_name", "celebration")
-            val avatarResId = resolveAvatarRes(avatarName)
-            val softBitmap = createSoftEdgeBitmap(context, avatarResId)
+            val avatarLayout = resolveAvatarLayout(avatarName)
 
             val inputPending = PendingIntent.getActivity(
                 context, 1,
@@ -192,7 +154,8 @@ class MoraWidget : AppWidgetProvider() {
                 }
 
                 val views = RemoteViews(context.packageName, R.layout.mora_widget).apply {
-                    setImageViewBitmap(R.id.mora_widget_avatar, softBitmap)
+                    removeAllViews(R.id.mora_widget_avatar)
+                    addView(R.id.mora_widget_avatar, RemoteViews(context.packageName, avatarLayout))
                     setRemoteAdapter(R.id.mora_widget_list, serviceIntent)
                     setPendingIntentTemplate(R.id.mora_widget_list, expandTemplatePending)
 

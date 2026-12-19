@@ -1,15 +1,12 @@
 package com.mora.widget
 
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -180,15 +177,5 @@ class InputActivity : Activity() {
     private fun updateWidgetAvatar(context: Context, avatarName: String) {
         val prefs = context.getSharedPreferences("mora_prefs", Context.MODE_PRIVATE)
         prefs.edit().putString("current_avatar_name", avatarName).apply()
-        val resId = MoraWidget.resolveAvatarRes(avatarName)
-        val manager = AppWidgetManager.getInstance(context)
-        val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
-        val softBitmap = MoraWidget.createSoftEdgeBitmap(context, resId)
-        for (id in ids) {
-            val views = RemoteViews(context.packageName, R.layout.mora_widget).apply {
-                setImageViewBitmap(R.id.mora_widget_avatar, softBitmap)
-            }
-            manager.partiallyUpdateAppWidget(id, views)
-        }
     }
 }
