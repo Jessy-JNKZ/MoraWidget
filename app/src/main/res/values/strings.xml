@@ -20,4 +20,9 @@
     <string name="voice_working">Mora is answering…</string>
     <string name="voice_stop">Stop</string>
     <string name="voice_error">Voice unavailable (%1$s).</string>
+    <string name="import_full">10 animations at most. Delete one first.</string>
+    <string name="import_no_space">Not enough free space.</string>
+    <string name="import_invalid">This file is not a readable animated GIF.</string>
+    <string name="import_too_big">GIF too large (15 MB and 1024 px at most).</string>
+    <string name="import_done">Animation imported.</string>
 </resources>

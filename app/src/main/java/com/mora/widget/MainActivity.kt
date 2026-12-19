@@ -3,19 +3,27 @@ package com.mora.widget
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.concurrent.thread
+
+private const val CUSTOM_URL = "https://mora.local/anim/"
+private const val REQUEST_GIF = 1
 
 class MainActivity : Activity() {
 
@@ -46,8 +54,19 @@ class MainActivity : Activity() {
             setBackgroundColor("#0F1115".toColorInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars), "AndroidBridge")
-            webViewClient = WebViewClient()
+            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif), "AndroidBridge")
+            webViewClient = object : WebViewClient() {
+                // Sert les GIF importés sans donner à la page l'accès aux fichiers.
+                override fun shouldInterceptRequest(
+                    view: WebView, request: WebResourceRequest,
+                ): WebResourceResponse? {
+                    val url = request.url.toString()
+                    if (!url.startsWith(CUSTOM_URL)) return null
+                    val gif = CustomAnimations.gif(applicationContext, url.removePrefix(CUSTOM_URL))
+                        ?: return null
+                    return WebResourceResponse("image/gif", null, gif.inputStream())
+                }
+            }
             loadUrl(url)
         }
 
@@ -79,6 +98,30 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun pickGif() = runOnUiThread {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("image/gif")
+        startActivityForResult(intent, REQUEST_GIF)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQUEST_GIF || resultCode != RESULT_OK || uri == null) return
+        thread {
+            val error = try {
+                CustomAnimations.import(applicationContext, uri)
+            } catch (_: Exception) {
+                R.string.import_invalid
+            }
+            runOnUiThread {
+                Toast.makeText(this, error ?: R.string.import_done, Toast.LENGTH_LONG).show()
+                webView.evaluateJavascript("reloadAnimations()", null)
+            }
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         MoraStore.prefs(this).registerOnSharedPreferenceChangeListener(prefsListener)
@@ -93,6 +136,7 @@ class MainActivity : Activity() {
     class AndroidBridge(
         private val context: Context,
         private val onBars: (Int, Boolean) -> Unit,
+        private val onImport: () -> Unit,
     ) {
 
         @JavascriptInterface
@@ -116,6 +160,9 @@ class MainActivity : Activity() {
             .put("systemPrompt", MoraStore.systemPrompt(context))
             .put("animations", JSONArray().apply {
                 BuiltInAnimation.entries.forEach { put(JSONObject().put("id", it.id)) }
+                CustomAnimations.list(context).forEach {
+                    put(JSONObject().put("id", it.id).put("name", it.name).put("custom", true))
+                }
             })
             .put("slots", JSONArray().apply {
                 Slot.entries.forEach { put(JSONObject().put("id", it.id).put("fallback", it.fallback.id)) }
@@ -142,7 +189,17 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun animationUrl(id: String): String =
-            "file:///android_asset/mora-${(BuiltInAnimation.find(id) ?: BuiltInAnimation.IDLE).id}.gif"
+            if (CustomAnimations.gif(context, id) != null) "$CUSTOM_URL$id"
+            else "file:///android_asset/mora-${(BuiltInAnimation.find(id) ?: BuiltInAnimation.IDLE).id}.gif"
+
+        @JavascriptInterface
+        fun importAnimation() = onImport()
+
+        @JavascriptInterface
+        fun deleteAnimation(id: String) {
+            CustomAnimations.delete(context, id)
+            MoraWidget.updateAllWidgets(context)
+        }
 
         /** Animation de l'en-tête : celle de la situation demandée, sinon l'actuelle. */
         @JavascriptInterface

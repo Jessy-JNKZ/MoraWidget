@@ -121,6 +121,20 @@ class MoraWidget : AppWidgetProvider() {
         }
 
         private fun avatarViews(context: Context, animationId: String, speed: Int): RemoteViews {
+            val frames = CustomAnimations.frames(context, animationId)
+            if (frames.isNotEmpty()) {
+                val interval = CustomAnimations.frameDuration(context, animationId) * 100 / speed
+                return RemoteViews(context.packageName, R.layout.avatar_custom).apply {
+                    removeAllViews(R.id.mora_flipper)
+                    frames.forEach { frame ->
+                        val image = RemoteViews(context.packageName, R.layout.avatar_frame)
+                        image.setImageViewBitmap(R.id.mora_frame, frame)
+                        addView(R.id.mora_flipper, image)
+                    }
+                    setInt(R.id.mora_flipper, "setFlipInterval", interval)
+                }
+            }
+            // Animation livrée, ou repli si celle importée a été supprimée.
             val animation = BuiltInAnimation.find(animationId) ?: BuiltInAnimation.IDLE
             return RemoteViews(context.packageName, animation.layout).apply {
                 setInt(R.id.mora_flipper, "setFlipInterval", FRAME_MS * 100 / speed)
