@@ -15,24 +15,23 @@
         android:gravity="end|center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <ImageView
             android:id="@+id/mora_widget_toggle"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="6dp"
-            android:gravity="center"
-            android:text="☰"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/toggle_view"
+            android:padding="12dp"
+            android:src="@drawable/ic_menu"
+            android:tint="@color/text_secondary" />
 
-        <TextView
+        <ImageView
             android:id="@+id/mora_widget_settings"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:gravity="center"
-            android:text="⚙"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/settings"
+            android:padding="12dp"
+            android:src="@drawable/ic_settings"
+            android:tint="@color/text_secondary" />
     </LinearLayout>
 
     <!-- Zone centrale : Avatar fondu en transparence + anneau de réflexion + bulles -->
@@ -100,26 +99,23 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
+        android:paddingVertical="6dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Écrire à Mora..."
+            android:text="@string/write_to_mora"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <TextView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@android:drawable/presence_online"
-            android:backgroundTint="@color/accent"
-            android:gravity="center"
-            android:text="↑"
-            android:textColor="@color/on_accent"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/send_circle"
+            android:contentDescription="@string/send"
+            android:padding="9dp"
+            android:src="@drawable/ic_send" />
     </LinearLayout>
 
 </LinearLayout>

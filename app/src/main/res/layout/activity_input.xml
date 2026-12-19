@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:hint="Écrire à Mora..."
+            android:hint="@string/write_to_mora"
             android:imeOptions="actionSend"
             android:inputType="textCapSentences"
             android:padding="8dp"
@@ -33,16 +33,13 @@
             android:textColorHint="@color/text_secondary"
             android:textSize="15sp" />
 
-        <TextView
+        <ImageView
             android:id="@+id/quick_send"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@android:drawable/presence_online"
-            android:backgroundTint="@color/accent"
-            android:gravity="center"
-            android:text="↑"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/send_circle"
+            android:contentDescription="@string/send"
+            android:padding="9dp"
+            android:src="@drawable/ic_send" />
     </LinearLayout>
 </LinearLayout>

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,7 +19,7 @@ class InputActivity : Activity() {
 
         val rootView = findViewById<View>(R.id.input_overlay_root)
         val input = findViewById<EditText>(R.id.quick_input)
-        val sendBtn = findViewById<TextView>(R.id.quick_send)
+        val sendBtn = findViewById<View>(R.id.quick_send)
 
         // Ferme la barre dès que le clavier est masqué + la place exactement au-dessus du clavier
         var keyboardWasVisible = false

@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">Mora</string>
     <string name="mora">Mora</string>
+    <string name="toggle_view">Changer l\'affichage</string>
+    <string name="settings">Paramètres</string>
+    <string name="send">Envoyer</string>
+    <string name="write_to_mora">Écrire à Mora…</string>
 </resources>
