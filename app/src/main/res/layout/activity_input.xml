@@ -29,8 +29,8 @@
             android:imeOptions="actionSend"
             android:inputType="textCapSentences"
             android:padding="8dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
             android:textSize="15sp" />
 
         <TextView
@@ -38,7 +38,7 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:background="@android:drawable/presence_online"
-            android:backgroundTint="#289DCC"
+            android:backgroundTint="@color/accent"
             android:gravity="center"
             android:text="↑"
             android:textColor="#FFFFFF"

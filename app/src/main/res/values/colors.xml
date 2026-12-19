@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#1B7FA8</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="widget_bg">#EBF3F5F9</color>
+    <color name="widget_stroke">#1F000000</color>
+    <color name="widget_panel">#0D000000</color>
+    <color name="text_primary">#16181D</color>
+    <color name="text_secondary">#B316181D</color>
+    <color name="bubble_mora_bg">#FFFFFF</color>
+    <color name="bubble_mora_stroke">#1F000000</color>
+    <color name="input_bg">#FFFFFF</color>
+</resources>
