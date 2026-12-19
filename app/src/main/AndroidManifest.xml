@@ -9,7 +9,7 @@
         android:label="Mora"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.NoActionBar">
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <!-- Activité transparente qui affiche Mora -->
         <activity
