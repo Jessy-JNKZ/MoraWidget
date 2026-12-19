@@ -25,7 +25,8 @@ object MoraChat {
         MoraStore.setThinkingId(app, requestId)
         MoraStore.setAvatar(app, "travail")
         if (fromWidget) MoraStore.setMode(app, MoraWidget.MODE_SPLIT)
-        MoraWidget.cancelIdleReset(app)
+        // Si la requête se perd, ce réveil retire l'anneau.
+        MoraWidget.scheduleIdleReset(app, MoraStore.THINKING_TIMEOUT_MS + 1_000)
         MoraWidget.updateAllWidgets(app)
 
         schedule(app, requestId, fromWidget)

@@ -1,7 +1,8 @@
 package com.mora.widget
 
-import android.app.AlarmManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -41,25 +42,19 @@ class MoraWidget : AppWidgetProvider() {
                 scheduleIdleReset(context)
                 updateAllWidgets(context)
             }
-            ACTION_AUTO_IDLE -> {
-                if (!MoraStore.isThinking(context)) {
-                    MoraStore.setMode(context, MODE_IDLE)
-                    updateAllWidgets(context)
-                }
-            }
         }
     }
 
     companion object {
         const val ACTION_TOGGLE_MODE = "com.mora.widget.ACTION_TOGGLE_MODE"
         const val ACTION_EXPAND_TEXT = "com.mora.widget.ACTION_EXPAND_TEXT"
-        const val ACTION_AUTO_IDLE = "com.mora.widget.ACTION_AUTO_IDLE"
 
         const val MODE_IDLE = 0       // Mora centrée seule
         const val MODE_SPLIT = 1      // Mora à gauche + bulles à droite
         const val MODE_FULL_TEXT = 2  // Bulles pleine largeur
 
         private const val IDLE_TIMEOUT_MS = 30_000L // 30 secondes
+        const val JOB_IDLE = 2
 
         fun resolveAvatarLayout(name: String?): Int = when (name) {
             "travail" -> R.layout.avatar_travail
@@ -67,33 +62,27 @@ class MoraWidget : AppWidgetProvider() {
             else -> R.layout.avatar_celebration
         }
 
-        fun scheduleIdleReset(context: Context) {
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val intent = Intent(context, MoraWidget::class.java).apply {
-                action = ACTION_AUTO_IDLE
-            }
-            val pending = PendingIntent.getBroadcast(
-                context, 99, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            alarmManager.cancel(pending)
-            alarmManager.set(
-                AlarmManager.RTC,
-                System.currentTimeMillis() + IDLE_TIMEOUT_MS,
-                pending
-            )
+        // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver
+        // bien après le délai, une alarme exacte demande une autorisation.
+        fun scheduleIdleReset(context: Context, delayMs: Long = IDLE_TIMEOUT_MS) {
+            val job = JobInfo.Builder(JOB_IDLE, ComponentName(context, MoraJobService::class.java))
+                .setMinimumLatency(delayMs)
+                .setOverrideDeadline(delayMs + 5_000)
+                .build()
+            context.getSystemService(JobScheduler::class.java).schedule(job)
         }
 
         fun cancelIdleReset(context: Context) {
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val intent = Intent(context, MoraWidget::class.java).apply {
-                action = ACTION_AUTO_IDLE
+            context.getSystemService(JobScheduler::class.java).cancel(JOB_IDLE)
+        }
+
+        fun onIdleTimeout(context: Context) {
+            if (MoraStore.isThinking(context)) {
+                scheduleIdleReset(context)
+            } else {
+                MoraStore.setMode(context, MODE_IDLE)
+                updateAllWidgets(context)
             }
-            val pending = PendingIntent.getBroadcast(
-                context, 99, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            alarmManager.cancel(pending)
         }
 
         fun updateAllWidgets(context: Context) {

@@ -6,6 +6,10 @@ import kotlin.concurrent.thread
 
 class MoraJobService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
+        if (params.jobId == MoraWidget.JOB_IDLE) {
+            MoraWidget.onIdleTimeout(applicationContext)
+            return false
+        }
         val requestId = params.extras.getLong(MoraChat.EXTRA_REQUEST_ID)
         val fromWidget = params.extras.getInt("from_widget") == 1
         thread {
