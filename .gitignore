@@ -17,3 +17,6 @@ local.properties
 # Binaires publiés et journaux locaux
 /app/release
 /.kotlin
+
+# Sources et sorties des animations générées (voir tools/)
+/art
