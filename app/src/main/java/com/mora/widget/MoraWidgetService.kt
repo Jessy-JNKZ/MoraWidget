@@ -5,7 +5,6 @@ import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
-import org.json.JSONArray
 
 class MoraWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -15,7 +14,6 @@ class MoraWidgetService : RemoteViewsService() {
 
 class MoraChatFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
 
-    private data class ChatMessage(val role: String, val text: String)
     private val messages = mutableListOf<ChatMessage>()
 
     override fun onCreate() {
@@ -28,21 +26,7 @@ class MoraChatFactory(private val context: Context) : RemoteViewsService.RemoteV
 
     private fun loadMessages() {
         messages.clear()
-        val prefs = context.getSharedPreferences("mora_prefs", Context.MODE_PRIVATE)
-        val json = prefs.getString("chat_history", "[]") ?: "[]"
-        try {
-            val arr = JSONArray(json)
-            for (i in 0 until arr.length()) {
-                val obj = arr.getJSONObject(i)
-                messages.add(
-                    ChatMessage(
-                        role = obj.optString("role", "mora"),
-                        text = obj.optString("text", "").trim()
-                    )
-                )
-            }
-        } catch (_: Exception) {
-        }
+        messages.addAll(MoraStore.history(context))
 
         if (messages.isEmpty()) {
             messages.add(ChatMessage("mora", "Tout est en place, Commander."))
@@ -59,7 +43,7 @@ class MoraChatFactory(private val context: Context) : RemoteViewsService.RemoteV
         val msg = messages[position]
         val rv = RemoteViews(context.packageName, R.layout.widget_chat_item)
 
-        if (msg.role == "user") {
+        if (msg.isUser) {
             rv.setViewVisibility(R.id.bubble_mora_container, View.GONE)
             rv.setViewVisibility(R.id.bubble_user_container, View.VISIBLE)
             rv.setTextViewText(R.id.bubble_user_text, msg.text)

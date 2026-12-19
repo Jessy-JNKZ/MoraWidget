@@ -1,0 +1,131 @@
+package com.mora.widget
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class ChatMessage(val role: String, val text: String, val isError: Boolean = false) {
+    val isUser get() = role == ROLE_USER
+
+    companion object {
+        const val ROLE_USER = "user"
+        const val ROLE_MORA = "mora"
+    }
+}
+
+/** Unique point d'accès aux données partagées entre l'app et le widget. */
+object MoraStore {
+    private const val PREFS = "mora_prefs"
+    private const val SECRETS = "mora_secrets"
+
+    private const val KEY_HISTORY = "chat_history"
+    private const val KEY_MODE = "widget_mode"
+    private const val KEY_AVATAR = "current_avatar_name"
+    private const val KEY_THINKING_ID = "thinking_id"
+    private const val KEY_API = "gemini_api_key"
+    private const val KEY_PROMPT = "system_prompt"
+
+    private const val MAX_HISTORY = 100
+
+    /** Au-delà, une requête est considérée comme perdue et l'anneau disparaît. */
+    const val THINKING_TIMEOUT_MS = 90_000L
+
+    const val DEFAULT_PROMPT =
+        "Tu es Mora, une assistante et compagne virtuelle inspirée de l'archétype gaming/ops. " +
+            "Adresse toujours l'utilisateur par \"Commander\" (jamais de vouvoiement). " +
+            "Réponds en français, de manière concise et directe."
+
+    fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    // --- Historique ---
+
+    @Synchronized
+    fun history(context: Context): List<ChatMessage> = try {
+        val array = JSONArray(historyJson(context))
+        List(array.length()) { i ->
+            val item = array.getJSONObject(i)
+            ChatMessage(
+                role = item.optString("role", ChatMessage.ROLE_MORA),
+                text = item.optString("text").trim(),
+                isError = item.optBoolean("error"),
+            )
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    fun historyJson(context: Context): String = prefs(context).getString(KEY_HISTORY, "[]") ?: "[]"
+
+    @Synchronized
+    fun append(context: Context, message: ChatMessage) {
+        val array = JSONArray()
+        (history(context) + message).takeLast(MAX_HISTORY).forEach {
+            val item = JSONObject().put("role", it.role).put("text", it.text)
+            if (it.isError) item.put("error", true)
+            array.put(item)
+        }
+        prefs(context).edit().putString(KEY_HISTORY, array.toString()).apply()
+    }
+
+    /** Efface la conversation et abandonne la requête en cours. */
+    @Synchronized
+    fun clearHistory(context: Context) {
+        prefs(context).edit().remove(KEY_HISTORY).remove(KEY_THINKING_ID).apply()
+    }
+
+    // --- État du widget ---
+
+    fun mode(context: Context) = prefs(context).getInt(KEY_MODE, MoraWidget.MODE_SPLIT)
+
+    fun setMode(context: Context, mode: Int) {
+        prefs(context).edit().putInt(KEY_MODE, mode).apply()
+    }
+
+    fun avatar(context: Context): String =
+        prefs(context).getString(KEY_AVATAR, "celebration") ?: "celebration"
+
+    fun setAvatar(context: Context, avatar: String) {
+        prefs(context).edit().putString(KEY_AVATAR, avatar).apply()
+    }
+
+    // --- Requête en cours ---
+
+    fun thinkingId(context: Context) = prefs(context).getLong(KEY_THINKING_ID, 0L)
+
+    fun isThinking(context: Context): Boolean {
+        val age = System.currentTimeMillis() - thinkingId(context)
+        return age in 0 until THINKING_TIMEOUT_MS
+    }
+
+    fun setThinkingId(context: Context, id: Long) {
+        prefs(context).edit().putLong(KEY_THINKING_ID, id).apply()
+    }
+
+    // --- Paramètres ---
+
+    /** La clé est dans un fichier à part, exclu des sauvegardes. */
+    fun apiKey(context: Context): String {
+        val secrets = context.applicationContext.getSharedPreferences(SECRETS, Context.MODE_PRIVATE)
+        // Migration depuis la v1.0, qui la rangeait avec le reste.
+        prefs(context).getString(KEY_API, null)?.let { old ->
+            secrets.edit().putString(KEY_API, old).apply()
+            prefs(context).edit().remove(KEY_API).apply()
+        }
+        return secrets.getString(KEY_API, "")?.trim().orEmpty()
+    }
+
+    fun setApiKey(context: Context, key: String) {
+        prefs(context).edit().remove(KEY_API).apply()
+        context.applicationContext.getSharedPreferences(SECRETS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_API, key.trim()).apply()
+    }
+
+    fun systemPrompt(context: Context): String =
+        prefs(context).getString(KEY_PROMPT, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_PROMPT
+
+    fun setSystemPrompt(context: Context, prompt: String) {
+        prefs(context).edit().putString(KEY_PROMPT, prompt.trim()).apply()
+    }
+}

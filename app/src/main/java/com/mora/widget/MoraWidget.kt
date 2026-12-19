@@ -19,18 +19,16 @@ class MoraWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        val prefs = context.getSharedPreferences("mora_prefs", Context.MODE_PRIVATE)
-
         when (intent.action) {
             ACTION_TOGGLE_MODE -> {
-                val currentMode = prefs.getInt("widget_mode", MODE_SPLIT)
+                val currentMode = MoraStore.mode(context)
                 val nextMode = when (currentMode) {
                     MODE_IDLE -> MODE_SPLIT
                     MODE_SPLIT -> MODE_IDLE
                     MODE_FULL_TEXT -> MODE_SPLIT
                     else -> MODE_SPLIT
                 }
-                prefs.edit().putInt("widget_mode", nextMode).apply()
+                MoraStore.setMode(context, nextMode)
                 if (nextMode != MODE_IDLE) {
                     scheduleIdleReset(context)
                 } else {
@@ -39,14 +37,13 @@ class MoraWidget : AppWidgetProvider() {
                 updateAllWidgets(context)
             }
             ACTION_EXPAND_TEXT -> {
-                prefs.edit().putInt("widget_mode", MODE_FULL_TEXT).apply()
+                MoraStore.setMode(context, MODE_FULL_TEXT)
                 scheduleIdleReset(context)
                 updateAllWidgets(context)
             }
             ACTION_AUTO_IDLE -> {
-                val isThinking = prefs.getBoolean("is_thinking", false)
-                if (!isThinking) {
-                    prefs.edit().putInt("widget_mode", MODE_IDLE).apply()
+                if (!MoraStore.isThinking(context)) {
+                    MoraStore.setMode(context, MODE_IDLE)
                     updateAllWidgets(context)
                 }
             }
@@ -102,13 +99,9 @@ class MoraWidget : AppWidgetProvider() {
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
-            val prefs = context.getSharedPreferences("mora_prefs", Context.MODE_PRIVATE)
-            val mode = prefs.getInt("widget_mode", MODE_SPLIT)
-            val isThinking = prefs.getBoolean("is_thinking", false)
-
-            // Résolution par nom (String) et non plus par ID numérique Int
-            val avatarName = prefs.getString("current_avatar_name", "celebration")
-            val avatarLayout = resolveAvatarLayout(avatarName)
+            val mode = MoraStore.mode(context)
+            val isThinking = MoraStore.isThinking(context)
+            val avatarLayout = resolveAvatarLayout(MoraStore.avatar(context))
 
             val inputPending = PendingIntent.getActivity(
                 context, 1,

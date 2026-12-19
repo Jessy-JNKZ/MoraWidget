@@ -42,7 +42,7 @@ class MainActivity : Activity() {
         private val prefs = context.getSharedPreferences("mora_prefs", Context.MODE_PRIVATE)
 
         @JavascriptInterface
-        fun getHistory(): String = prefs.getString("chat_history", "[]") ?: "[]"
+        fun getHistory(): String = MoraStore.historyJson(context)
 
         @JavascriptInterface
         fun saveHistory(json: String) {
@@ -52,7 +52,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun saveApiKey(key: String) {
-            prefs.edit().putString("gemini_api_key", key).apply()
+            MoraStore.setApiKey(context, key)
         }
     }
 }
