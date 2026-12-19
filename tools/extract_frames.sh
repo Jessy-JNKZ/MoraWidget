@@ -33,6 +33,7 @@ for state in idle travail celebration reveil creation; do
         echo '<?xml version="1.0" encoding="utf-8"?>'
         echo '<!-- Généré par tools/extract_frames.sh : ne pas modifier à la main. -->'
         echo '<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"'
+        echo '    android:id="@+id/mora_flipper"'
         echo '    android:layout_width="match_parent"'
         echo '    android:layout_height="match_parent"'
         echo '    android:autoStart="true"'

@@ -21,7 +21,7 @@ object MoraStore {
 
     private const val KEY_HISTORY = "chat_history"
     private const val KEY_MODE = "widget_mode"
-    private const val KEY_AVATAR = "current_avatar_name"
+    private const val KEY_SLOT = "current_slot"
     private const val KEY_THINKING_ID = "thinking_id"
     private const val KEY_API = "gemini_api_key"
     private const val KEY_PROMPT = "system_prompt"
@@ -72,7 +72,7 @@ object MoraStore {
     /** Efface la conversation et abandonne la requête en cours. */
     @Synchronized
     fun clearHistory(context: Context) {
-        if (thinkingId(context) != 0L) setAvatar(context, "idle")
+        if (thinkingId(context) != 0L) setSlot(context, Slot.REST)
         prefs(context).edit().remove(KEY_HISTORY).remove(KEY_THINKING_ID).apply()
     }
 
@@ -84,11 +84,10 @@ object MoraStore {
         prefs(context).edit().putInt(KEY_MODE, mode).apply()
     }
 
-    fun avatar(context: Context): String =
-        prefs(context).getString(KEY_AVATAR, "reveil") ?: "reveil"
+    fun slot(context: Context): Slot = Slot.find(prefs(context).getString(KEY_SLOT, null)) ?: Slot.WAKING
 
-    fun setAvatar(context: Context, avatar: String) {
-        prefs(context).edit().putString(KEY_AVATAR, avatar).apply()
+    fun setSlot(context: Context, slot: Slot) {
+        prefs(context).edit().putString(KEY_SLOT, slot.id).apply()
     }
 
     // --- Requête en cours ---

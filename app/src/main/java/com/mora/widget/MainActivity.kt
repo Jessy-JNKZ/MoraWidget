@@ -82,9 +82,7 @@ class MainActivity : Activity() {
         fun getHistory(): String = MoraStore.historyJson(context)
 
         @JavascriptInterface
-        fun getAvatar(): String =
-            if (MoraStore.isThinking(context)) "travail"
-            else MoraStore.avatar(context).takeIf { it != "travail" } ?: "idle"
+        fun getAvatar(): String = MoraStore.slot(context).fallback.id
 
         @JavascriptInterface
         fun isThinking(): Boolean = MoraStore.isThinking(context)

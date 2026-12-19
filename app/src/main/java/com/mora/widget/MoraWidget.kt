@@ -42,8 +42,8 @@ class MoraWidget : AppWidgetProvider() {
                 }
                 MoraStore.setMode(context, nextMode)
                 if (!MoraStore.isThinking(context)) {
-                    if (currentMode == MODE_IDLE) MoraStore.setAvatar(context, "reveil")
-                    else if (nextMode == MODE_IDLE) MoraStore.setAvatar(context, "idle")
+                    if (currentMode == MODE_IDLE) MoraStore.setSlot(context, Slot.WAKING)
+                    else if (nextMode == MODE_IDLE) MoraStore.setSlot(context, Slot.REST)
                 }
                 if (nextMode != MODE_IDLE) {
                     scheduleIdleReset(context)
@@ -75,14 +75,6 @@ class MoraWidget : AppWidgetProvider() {
         private const val IDLE_TIMEOUT_MS = 30_000L // 30 secondes
         const val JOB_IDLE = 2
 
-        fun resolveAvatarLayout(name: String?): Int = when (name) {
-            "travail" -> R.layout.avatar_travail
-            "idle" -> R.layout.avatar_idle
-            "reveil" -> R.layout.avatar_reveil
-            "creation" -> R.layout.avatar_creation
-            else -> R.layout.avatar_celebration
-        }
-
         // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver
         // bien après le délai, une alarme exacte demande une autorisation.
         fun scheduleIdleReset(context: Context, delayMs: Long = IDLE_TIMEOUT_MS) {
@@ -102,7 +94,7 @@ class MoraWidget : AppWidgetProvider() {
                 scheduleIdleReset(context)
             } else {
                 MoraStore.setMode(context, MODE_IDLE)
-                MoraStore.setAvatar(context, "idle")
+                MoraStore.setSlot(context, Slot.REST)
                 updateAllWidgets(context)
             }
         }
@@ -144,7 +136,7 @@ class MoraWidget : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
             val mode = MoraStore.mode(context)
             val isThinking = MoraStore.isThinking(context)
-            val avatarLayout = resolveAvatarLayout(MoraStore.avatar(context))
+            val avatarLayout = MoraStore.slot(context).fallback.layout
 
             val inputPending = PendingIntent.getActivity(
                 context, 1,
