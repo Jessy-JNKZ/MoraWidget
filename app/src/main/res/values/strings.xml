@@ -25,4 +25,6 @@
     <string name="import_invalid">This file is not a readable animated GIF.</string>
     <string name="import_too_big">GIF too large (15 MB and 1024 px at most).</string>
     <string name="import_done">Animation imported.</string>
+    <string name="speak">Speak to Mora</string>
+    <string name="no_speech">Speech recognition is not available on this phone.</string>
 </resources>

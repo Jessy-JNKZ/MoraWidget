@@ -27,6 +27,7 @@ import kotlin.concurrent.thread
 
 private const val CUSTOM_URL = "https://mora.local/anim/"
 private const val REQUEST_GIF = 1
+private const val REQUEST_SPEECH = 3
 
 class MainActivity : Activity() {
 
@@ -57,7 +58,7 @@ class MainActivity : Activity() {
             setBackgroundColor("#0F1115".toColorInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif, ::askNotifications), "AndroidBridge")
+            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif, ::askNotifications, ::dictate), "AndroidBridge")
             webViewClient = object : WebViewClient() {
                 // Sert les GIF importés sans donner à la page l'accès aux fichiers.
                 override fun shouldInterceptRequest(
@@ -110,6 +111,8 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun dictate() = runOnUiThread { Speech.start(this, REQUEST_SPEECH) }
+
     private fun pickGif() = runOnUiThread {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
@@ -119,6 +122,14 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SPEECH) {
+            val spoken = Speech.result(resultCode, data) ?: return
+            // Mora répond déjà : le texte va dans le champ au lieu d'être perdu.
+            if (!MoraChat.send(this, spoken, fromWidget = false)) {
+                webView.evaluateJavascript("dictated(${JSONObject.quote(spoken)})", null)
+            }
+            return
+        }
         val uri = data?.data
         if (requestCode != REQUEST_GIF || resultCode != RESULT_OK || uri == null) return
         thread {
@@ -150,6 +161,7 @@ class MainActivity : Activity() {
         private val onBars: (Int, Boolean) -> Unit,
         private val onImport: () -> Unit,
         private val onVoiceEnabled: () -> Unit,
+        private val onDictate: () -> Unit,
     ) {
 
         @JavascriptInterface
@@ -224,6 +236,9 @@ class MainActivity : Activity() {
         fun animationUrl(id: String): String =
             if (CustomAnimations.gif(context, id) != null) "$CUSTOM_URL$id"
             else "file:///android_asset/mora-${(BuiltInAnimation.find(id) ?: BuiltInAnimation.IDLE).id}.gif"
+
+        @JavascriptInterface
+        fun dictate() = onDictate()
 
         @JavascriptInterface
         fun importAnimation() = onImport()

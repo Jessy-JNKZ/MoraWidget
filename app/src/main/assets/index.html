@@ -66,6 +66,7 @@
 <div class="chat" id="chat"></div>
 <div class="input-row">
   <input type="text" id="prompt" data-placeholder="write" />
+  <button class="icon-btn" id="micBtn" data-title="mic">🎤</button>
   <button class="icon-btn accent" id="sendBtn" data-title="send">↑</button>
 </div>
 
@@ -154,7 +155,7 @@
 
   // [anglais, français]
   const TEXTS = {
-    settings: ['Settings', 'Paramètres'], clear: ['Clear history', "Effacer l'historique"], send: ['Send', 'Envoyer'],
+    settings: ['Settings', 'Paramètres'], clear: ['Clear history', "Effacer l'historique"], send: ['Send', 'Envoyer'], mic: ['Speak to Mora', 'Parler à Mora'],
     write: ['Write to Mora…', 'Écrire à Mora…'], idle: ['idle', 'repos'], searching: ['thinking…', 'recherche…'],
     tabApp: ['App', 'Application'], tabWidget: ['Widget', 'Widget'], tabMora: ['Mora', 'Mora'],
     theme: ['Theme', 'Thème'], auto: ['Automatic', 'Automatique'], light: ['Light', 'Clair'], dark: ['Dark', 'Sombre'],
@@ -229,6 +230,11 @@
     // Si une réponse est en cours, le texte reste dans le champ.
     if (text && bridge.sendMessage(text)) input.value = '';
     refresh();
+  }
+
+  // Appelée par MainActivity quand la dictée n'a pas pu être envoyée.
+  function dictated(text) {
+    $('prompt').value = text;
   }
 
   // ---------- Apparence de l'application ----------
@@ -478,6 +484,7 @@
   $('voiceTest').onclick = () => bridge.testVoice($('apiKey').value.trim(), JSON.stringify(voiceSettings()));
   $('clearBtn').onclick = () => { bridge.clearHistory(); refresh(); };
   $('sendBtn').onclick = send;
+  $('micBtn').onclick = () => bridge.dictate();
   $('prompt').onkeydown = e => { if (e.key === 'Enter') send(); };
 
   // La v1.0 gardait la personnalité et la clé dans le localStorage de la WebView.
