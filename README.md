@@ -69,7 +69,7 @@
 - ⏳ **Thinking animation** — a `ProgressBar` ring around the avatar while the API call runs.
 - 🗂️ **Shared history** — the last 100 messages, identical in the widget and the app, erasable from both (tap the widget trash twice).
 - 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings. It is stored on your device, unencrypted, and excluded from backups.
-- 🎞️ **Animated widget** — a `ViewFlipper` plays 30 frames per mood (6 fps), with no periodic widget updates.
+- 🎞️ **Animated widget** — a `ViewFlipper` plays a 5 s loop per situation (8 to 10 fps), with no periodic widget updates.
 - 📐 **Resizable**, with light and dark themes and a preview in the widget picker.
 - 🎨 **Customizable** — colors (free picker), opacity, animation speed and one animation per situation, for the widget and the app.
 - 😊 **Moods** — Gemini picks an emotion with each answer and Mora plays the matching animation.

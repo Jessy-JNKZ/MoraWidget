@@ -5,8 +5,8 @@ package com.mora.widget
  * déposer la vidéo sur fond vert dans art/videos/<id>.mp4, lancer
  * tools/build_animations.sh, puis l'inscrire ici.
  */
-enum class BuiltInAnimation(val id: String, val layout: Int) {
-    REPOS("repos", R.layout.avatar_repos),
+enum class BuiltInAnimation(val id: String, val layout: Int, val frameMs: Int = 100) {
+    REPOS("repos", R.layout.avatar_repos, frameMs = 125),
     REVEIL("reveil", R.layout.avatar_reveil),
     TRAVAIL("travail", R.layout.avatar_travail),
     ERREUR("erreur", R.layout.avatar_erreur),

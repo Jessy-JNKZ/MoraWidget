@@ -67,7 +67,7 @@
 - ⏳ **Animation de réflexion** — anneau (`ProgressBar`) autour de l'avatar pendant l'appel API.
 - 🗂️ **Historique partagé** — les 100 derniers messages, identiques dans le widget et l'application, effaçables des deux côtés (deux touches sur la corbeille du widget).
 - 🔑 **Ta propre clé** — aucune clé API dans le code source : tu saisis la tienne dans les paramètres. Elle reste sur ton appareil, sans chiffrement, et exclue des sauvegardes.
-- 🎞️ **Widget animé** — un `ViewFlipper` joue 30 images par humeur (6 images/s), sans mise à jour périodique du widget.
+- 🎞️ **Widget animé** — un `ViewFlipper` joue 5 s d’animation par situation (8 à 10 images/s), sans mise à jour périodique du widget.
 - 📐 **Redimensionnable**, avec thèmes clair et sombre et aperçu dans le sélecteur de widgets.
 - 🎨 **Personnalisable** — couleurs (sélecteur libre), opacité, vitesse d’animation et une animation par situation, pour le widget et l’application.
 - 😊 **Humeurs** — Gemini choisit une émotion avec chaque réponse et Mora joue l’animation correspondante.
