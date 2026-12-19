@@ -14,6 +14,7 @@ fun widgetMessages(context: Context): List<ChatMessage> =
     }
 
 private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {
+    val style = Appearance.widget(context)
     val views = RemoteViews(context.packageName, R.layout.widget_chat_item)
 
     if (message.isUser) {
@@ -25,6 +26,10 @@ private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {
         views.setViewVisibility(R.id.bubble_mora_container, View.VISIBLE)
         views.setTextViewText(R.id.bubble_mora_text, message.text)
     }
+
+    views.tint(R.id.bubble_user_text, "setBackgroundTintList", style.userBubble ?: style.accent)
+    views.tint(R.id.bubble_mora_text, "setBackgroundTintList", style.moraBubble)
+    views.color(context, R.id.bubble_mora_text, "setTextColor", style.text, R.color.text_primary)
 
     // Permet de passer en mode plein texte au clic sur n'importe quelle bulle
     val fillInIntent = Intent().apply { action = MoraWidget.ACTION_EXPAND_TEXT }

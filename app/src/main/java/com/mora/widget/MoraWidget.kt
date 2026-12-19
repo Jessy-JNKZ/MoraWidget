@@ -73,12 +73,16 @@ class MoraWidget : AppWidgetProvider() {
         const val MODE_SPLIT = 1      // Mora à gauche + bulles à droite
         const val MODE_FULL_TEXT = 2  // Bulles pleine largeur
 
-        private const val IDLE_TIMEOUT_MS = 30_000L // 30 secondes
         const val JOB_IDLE = 2
+        private const val FRAME_MS = 167
 
         // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver
         // bien après le délai, une alarme exacte demande une autorisation.
-        fun scheduleIdleReset(context: Context, delayMs: Long = IDLE_TIMEOUT_MS) {
+        fun scheduleIdleReset(
+            context: Context,
+            delayMs: Long = Appearance.widget(context).idleDelay * 1_000L,
+        ) {
+            if (delayMs <= 0) return cancelIdleReset(context)
             val job = JobInfo.Builder(JOB_IDLE, ComponentName(context, MoraJobService::class.java))
                 .setMinimumLatency(delayMs)
                 .setOverrideDeadline(delayMs + 5_000)
@@ -93,6 +97,8 @@ class MoraWidget : AppWidgetProvider() {
         fun onIdleTimeout(context: Context) {
             if (MoraStore.isThinking(context)) {
                 scheduleIdleReset(context)
+            } else if (Appearance.widget(context).idleDelay == 0) {
+                updateAllWidgets(context) // retire seulement un anneau périmé
             } else {
                 MoraStore.setMode(context, MODE_IDLE)
                 MoraStore.setSlot(context, Slot.REST)
@@ -112,6 +118,30 @@ class MoraWidget : AppWidgetProvider() {
                 prefs.edit().putLong(KEY_CLEAR_ARMED, now).apply()
                 Toast.makeText(context, R.string.clear_confirm, Toast.LENGTH_SHORT).show()
             }
+        }
+
+        private fun avatarViews(context: Context, animationId: String, speed: Int): RemoteViews {
+            val animation = BuiltInAnimation.find(animationId) ?: BuiltInAnimation.IDLE
+            return RemoteViews(context.packageName, animation.layout).apply {
+                setInt(R.id.mora_flipper, "setFlipInterval", FRAME_MS * 100 / speed)
+            }
+        }
+
+        private fun applyStyle(context: Context, views: RemoteViews, style: WidgetStyle) = with(views) {
+            setImageViewResource(
+                R.id.mora_widget_bg,
+                if (style.background != null) R.drawable.widget_bg_solid else R.drawable.widget_bg
+            )
+            setInt(R.id.mora_widget_bg, "setColorFilter", style.background ?: 0)
+            // La couleur du thème est déjà translucide ; une couleur choisie ne l'est pas.
+            val opacity = style.opacity ?: if (style.background != null) 90 else 100
+            setInt(R.id.mora_widget_bg, "setImageAlpha", opacity * 255 / 100)
+
+            color(context, R.id.mora_widget_hint, "setTextColor", style.text, R.color.text_secondary)
+            listOf(R.id.mora_widget_write, R.id.mora_widget_clear, R.id.mora_widget_toggle, R.id.mora_widget_settings)
+                .forEach { color(context, it, "setColorFilter", style.text, R.color.text_secondary) }
+            tint(R.id.mora_widget_send, "setBackgroundTintList", style.accent, R.color.accent)
+            tint(R.id.mora_thinking_ring, "setIndeterminateTintList", style.accent, R.color.accent)
         }
 
         private fun visibleIf(visible: Boolean) = if (visible) View.VISIBLE else View.GONE
@@ -137,7 +167,8 @@ class MoraWidget : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
             val mode = MoraStore.mode(context)
             val isThinking = MoraStore.isThinking(context)
-            val avatarLayout = MoraStore.slot(context).fallback.layout
+            val style = Appearance.widget(context)
+            val animationId = style.animationId(MoraStore.slot(context))
 
             val inputPending = PendingIntent.getActivity(
                 context, 1,
@@ -204,13 +235,14 @@ class MoraWidget : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.mora_widget).apply {
                     removeAllViews(R.id.mora_widget_avatar)
-                    addView(R.id.mora_widget_avatar, RemoteViews(context.packageName, avatarLayout))
+                    addView(R.id.mora_widget_avatar, avatarViews(context, animationId, style.speed))
                     setChatList(context, this, id)
+                    applyStyle(context, this, style)
                     setPendingIntentTemplate(R.id.mora_widget_list, expandTemplatePending)
 
                     setViewVisibility(
                         R.id.mora_thinking_ring,
-                        if (isThinking) View.VISIBLE else View.GONE
+                        visibleIf(isThinking && style.ring)
                     )
 
                     setViewVisibility(R.id.mora_widget_avatar_wrap, visibleIf(showAvatar))
