@@ -312,6 +312,13 @@ class MoraWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
 
+            // Une liste ne transmet pas les appuis sur son fond : le panneau les reçoit.
+            val expandPending = PendingIntent.getBroadcast(
+                context, 9,
+                Intent(context, MoraWidget::class.java).apply { action = ACTION_EXPAND_TEXT },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
             val portrait =
                 context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
 
@@ -342,6 +349,7 @@ class MoraWidget : AppWidgetProvider() {
                     setChatList(context, this, id)
                     applyStyle(context, this, style)
                     setPendingIntentTemplate(R.id.mora_widget_list, expandTemplatePending)
+                    setOnClickPendingIntent(R.id.mora_widget_history_wrap, expandPending)
 
                     setViewVisibility(
                         R.id.mora_thinking_ring,

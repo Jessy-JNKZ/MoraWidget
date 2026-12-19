@@ -130,6 +130,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1.35"
             android:background="@drawable/widget_panel"
+            android:gravity="bottom"
             android:orientation="vertical"
             android:padding="6dp"
             android:visibility="gone">
@@ -137,7 +138,7 @@
             <ListView
                 android:id="@+id/mora_widget_list"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:divider="@android:color/transparent"
                 android:dividerHeight="4dp"
                 android:stackFromBottom="true"
