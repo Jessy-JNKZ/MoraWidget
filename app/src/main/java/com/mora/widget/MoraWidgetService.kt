@@ -5,7 +5,47 @@ import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import androidx.annotation.RequiresApi
 
+/** Messages affichés par le widget. */
+fun widgetMessages(context: Context): List<ChatMessage> =
+    MoraStore.history(context).ifEmpty {
+        listOf(ChatMessage(ChatMessage.ROLE_MORA, "Tout est en place, Commander."))
+    }
+
+private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {
+    val views = RemoteViews(context.packageName, R.layout.widget_chat_item)
+
+    if (message.isUser) {
+        views.setViewVisibility(R.id.bubble_mora_container, View.GONE)
+        views.setViewVisibility(R.id.bubble_user_container, View.VISIBLE)
+        views.setTextViewText(R.id.bubble_user_text, message.text)
+    } else {
+        views.setViewVisibility(R.id.bubble_user_container, View.GONE)
+        views.setViewVisibility(R.id.bubble_mora_container, View.VISIBLE)
+        views.setTextViewText(R.id.bubble_mora_text, message.text)
+    }
+
+    // Permet de passer en mode plein texte au clic sur n'importe quelle bulle
+    val fillInIntent = Intent().apply { action = MoraWidget.ACTION_EXPAND_TEXT }
+    views.setOnClickFillInIntent(R.id.bubble_mora_container, fillInIntent)
+    views.setOnClickFillInIntent(R.id.bubble_user_container, fillInIntent)
+    return views
+}
+
+/** Android 12+ : les bulles voyagent avec le widget, sans service. */
+@RequiresApi(31)
+fun chatItems(context: Context, messages: List<ChatMessage>): RemoteViews.RemoteCollectionItems {
+    val builder = RemoteViews.RemoteCollectionItems.Builder()
+        .setViewTypeCount(1)
+        .setHasStableIds(false)
+    messages.forEachIndexed { index, message ->
+        builder.addItem(index.toLong(), bubbleViews(context, message))
+    }
+    return builder.build()
+}
+
+/** Android 8 à 11. */
 class MoraWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
         return MoraChatFactory(applicationContext)
@@ -14,55 +54,20 @@ class MoraWidgetService : RemoteViewsService() {
 
 class MoraChatFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
 
-    private val messages = mutableListOf<ChatMessage>()
+    private var messages = emptyList<ChatMessage>()
 
-    override fun onCreate() {
-        loadMessages()
-    }
+    override fun onCreate() = onDataSetChanged()
 
     override fun onDataSetChanged() {
-        loadMessages()
-    }
-
-    private fun loadMessages() {
-        messages.clear()
-        messages.addAll(MoraStore.history(context))
-
-        if (messages.isEmpty()) {
-            messages.add(ChatMessage("mora", "Tout est en place, Commander."))
-        }
+        messages = widgetMessages(context)
     }
 
     override fun onDestroy() {
-        messages.clear()
+        messages = emptyList()
     }
 
     override fun getCount(): Int = messages.size
-
-    override fun getViewAt(position: Int): RemoteViews {
-        val msg = messages[position]
-        val rv = RemoteViews(context.packageName, R.layout.widget_chat_item)
-
-        if (msg.isUser) {
-            rv.setViewVisibility(R.id.bubble_mora_container, View.GONE)
-            rv.setViewVisibility(R.id.bubble_user_container, View.VISIBLE)
-            rv.setTextViewText(R.id.bubble_user_text, msg.text)
-        } else {
-            rv.setViewVisibility(R.id.bubble_user_container, View.GONE)
-            rv.setViewVisibility(R.id.bubble_mora_container, View.VISIBLE)
-            rv.setTextViewText(R.id.bubble_mora_text, msg.text)
-        }
-
-        // Permet de passer en mode plein texte au clic sur n'importe quelle bulle
-        val fillInIntent = Intent().apply {
-            action = MoraWidget.ACTION_EXPAND_TEXT
-        }
-        rv.setOnClickFillInIntent(R.id.bubble_mora_container, fillInIntent)
-        rv.setOnClickFillInIntent(R.id.bubble_user_container, fillInIntent)
-
-        return rv
-    }
-
+    override fun getViewAt(position: Int): RemoteViews = bubbleViews(context, messages[position])
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
     override fun getItemId(position: Int): Long = position.toLong()

@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -95,6 +96,22 @@ class MoraWidget : AppWidgetProvider() {
 
         private fun visibleIf(visible: Boolean) = if (visible) View.VISIBLE else View.GONE
 
+        private fun setChatList(context: Context, views: RemoteViews, widgetId: Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Limité : toute la liste passe d'un coup entre les processus.
+                val messages = widgetMessages(context).takeLast(30)
+                views.setRemoteAdapter(R.id.mora_widget_list, chatItems(context, messages))
+                views.setScrollPosition(R.id.mora_widget_list, messages.lastIndex)
+            } else {
+                val serviceIntent = Intent(context, MoraWidgetService::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                }
+                @Suppress("DEPRECATION")
+                views.setRemoteAdapter(R.id.mora_widget_list, serviceIntent)
+            }
+        }
+
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
@@ -159,15 +176,10 @@ class MoraWidget : AppWidgetProvider() {
                 val showAvatar = mode != MODE_FULL_TEXT && !(narrow && mode == MODE_SPLIT && !isThinking)
                 val showHistory = mode != MODE_IDLE && !(narrow && mode == MODE_SPLIT && isThinking)
 
-                val serviceIntent = Intent(context, MoraWidgetService::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-                }
-
                 val views = RemoteViews(context.packageName, R.layout.mora_widget).apply {
                     removeAllViews(R.id.mora_widget_avatar)
                     addView(R.id.mora_widget_avatar, RemoteViews(context.packageName, avatarLayout))
-                    setRemoteAdapter(R.id.mora_widget_list, serviceIntent)
+                    setChatList(context, this, id)
                     setPendingIntentTemplate(R.id.mora_widget_list, expandTemplatePending)
 
                     setViewVisibility(
@@ -188,7 +200,10 @@ class MoraWidget : AppWidgetProvider() {
                 }
 
                 manager.updateAppWidget(id, views)
-                manager.notifyAppWidgetViewDataChanged(id, R.id.mora_widget_list)
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    @Suppress("DEPRECATION")
+                    manager.notifyAppWidgetViewDataChanged(id, R.id.mora_widget_list)
+                }
             }
         }
     }
