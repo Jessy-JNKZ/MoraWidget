@@ -10,6 +10,10 @@ class MoraJobService : JobService() {
             MoraWidget.onIdleTimeout(applicationContext)
             return false
         }
+        if (params.jobId == MoraWidget.JOB_WAKE_END) {
+            MoraWidget.onWakingEnd(applicationContext)
+            return false
+        }
         val requestId = params.extras.getLong(MoraChat.EXTRA_REQUEST_ID)
         val fromWidget = params.extras.getInt("from_widget") == 1
         thread {

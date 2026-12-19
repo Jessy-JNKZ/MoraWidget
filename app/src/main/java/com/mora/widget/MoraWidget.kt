@@ -66,20 +66,24 @@ class MoraWidget : AppWidgetProvider() {
     }
 
     // Un ViewFlipper boucle sans fin : on le remplace par le repos à la fin du
-    // premier passage. Le délai est court, le récepteur reste actif en attendant ;
-    // un job pourrait arriver bien plus tard.
+    // premier passage. Surtout pas de goAsync() : tant que le récepteur n'a pas
+    // fini, Android met en attente les appuis suivants sur le widget.
     private fun endWakingLater(context: Context) {
         val app = context.applicationContext
-        val pending = goAsync()
+        val delay = wakingMs(app)
         Handler(Looper.getMainLooper()).postDelayed({
             // Replié puis rouvert entre-temps : le réveil en cours a son propre délai.
             if (MoraStore.slot(app) != Slot.WAKING) {
-                // Fondu seulement si rien d'autre n'a changé pendant le réveil.
-                val uneventful = MoraStore.slot(app) == Slot.REST && MoraStore.mode(app) == MODE_SPLIT
-                updateAllWidgets(app, fadeFromWaking = uneventful)
+                app.getSystemService(JobScheduler::class.java).cancel(JOB_WAKE_END)
+                onWakingEnd(app)
             }
-            pending.finish()
-        }, wakingMs(app) + 20)
+        }, delay + 20)
+        // Secours si le processus est gelé ou arrêté avant le délai.
+        val job = JobInfo.Builder(JOB_WAKE_END, ComponentName(app, MoraJobService::class.java))
+            .setMinimumLatency(delay + 1_000)
+            .setOverrideDeadline(delay + 3_000)
+            .build()
+        app.getSystemService(JobScheduler::class.java).schedule(job)
     }
 
     companion object {
@@ -94,6 +98,7 @@ class MoraWidget : AppWidgetProvider() {
         const val MODE_FULL_TEXT = 2  // Bulles pleine largeur
 
         const val JOB_IDLE = 2
+        const val JOB_WAKE_END = 3
 
         /** Sous la limite de 10 s d'un récepteur. */
         const val MAX_WAKING_MS = 9_000L
@@ -131,6 +136,13 @@ class MoraWidget : AppWidgetProvider() {
 
         fun cancelIdleReset(context: Context) {
             context.getSystemService(JobScheduler::class.java).cancel(JOB_IDLE)
+        }
+
+        fun onWakingEnd(context: Context) {
+            // Fondu seulement si rien d'autre n'a changé pendant le réveil.
+            val uneventful =
+                MoraStore.slot(context) == Slot.REST && MoraStore.mode(context) == MODE_SPLIT
+            updateAllWidgets(context, fadeFromWaking = uneventful)
         }
 
         fun onIdleTimeout(context: Context) {
