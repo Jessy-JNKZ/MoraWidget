@@ -41,6 +41,10 @@ class MoraWidget : AppWidgetProvider() {
                     else -> MODE_SPLIT
                 }
                 MoraStore.setMode(context, nextMode)
+                if (!MoraStore.isThinking(context)) {
+                    if (currentMode == MODE_IDLE) MoraStore.setAvatar(context, "reveil")
+                    else if (nextMode == MODE_IDLE) MoraStore.setAvatar(context, "idle")
+                }
                 if (nextMode != MODE_IDLE) {
                     scheduleIdleReset(context)
                 } else {
@@ -74,6 +78,8 @@ class MoraWidget : AppWidgetProvider() {
         fun resolveAvatarLayout(name: String?): Int = when (name) {
             "travail" -> R.layout.avatar_travail
             "idle" -> R.layout.avatar_idle
+            "reveil" -> R.layout.avatar_reveil
+            "creation" -> R.layout.avatar_creation
             else -> R.layout.avatar_celebration
         }
 
@@ -96,6 +102,7 @@ class MoraWidget : AppWidgetProvider() {
                 scheduleIdleReset(context)
             } else {
                 MoraStore.setMode(context, MODE_IDLE)
+                MoraStore.setAvatar(context, "idle")
                 updateAllWidgets(context)
             }
         }

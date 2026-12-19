@@ -84,7 +84,7 @@ object MoraStore {
     }
 
     fun avatar(context: Context): String =
-        prefs(context).getString(KEY_AVATAR, "celebration") ?: "celebration"
+        prefs(context).getString(KEY_AVATAR, "reveil") ?: "reveil"
 
     fun setAvatar(context: Context, avatar: String) {
         prefs(context).edit().putString(KEY_AVATAR, avatar).apply()

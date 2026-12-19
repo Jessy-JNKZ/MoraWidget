@@ -12,6 +12,10 @@ object MoraChat {
     const val JOB_REPLY = 1
     const val EXTRA_REQUEST_ID = "request_id"
 
+    // Demandes de création : Mora répond avec son animation "creation".
+    private val CREATION_REQUEST =
+        Regex("\\b(crée|créer|invente|imagine|génère|écris|compose|dessine)", RegexOption.IGNORE_CASE)
+
     private const val WIDGET_HINT = " Réponds en 2 à 3 phrases maximum, pour tenir dans un widget."
 
     /** Retourne false si une réponse est déjà en cours. */
@@ -76,7 +80,13 @@ object MoraChat {
         if (MoraStore.thinkingId(context) != requestId) return
         MoraStore.append(context, ChatMessage(ChatMessage.ROLE_MORA, text, isError))
         MoraStore.setThinkingId(context, 0L)
-        MoraStore.setAvatar(context, if (isError) "idle" else "celebration")
+        val question = MoraStore.history(context).lastOrNull { it.isUser }?.text.orEmpty()
+        val mood = when {
+            isError -> "idle"
+            CREATION_REQUEST.containsMatchIn(question) -> "creation"
+            else -> "celebration"
+        }
+        MoraStore.setAvatar(context, mood)
         MoraWidget.updateAllWidgets(context)
         MoraWidget.scheduleIdleReset(context)
     }

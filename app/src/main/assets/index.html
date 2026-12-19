@@ -228,6 +228,7 @@
   // Les données et l'appel à Gemini sont côté natif (AndroidBridge), partagés avec le widget.
   const bridge = window.AndroidBridge;
   let shownHistory = null;
+  let waking = true; // animation de réveil à l'ouverture
 
   // La v1.0 gardait la personnalité et la clé dans le localStorage de la WebView.
   function migrateSettings() {
@@ -264,6 +265,7 @@
   // Appelée par MainActivity à chaque changement des données.
   function refresh() {
     renderHistory();
+    if (waking && !bridge.isThinking()) return;
     setState(bridge.isThinking() ? 'recherche...' : 'repos', 'mora-' + bridge.getAvatar() + '.gif');
   }
 
@@ -299,6 +301,7 @@
 
   migrateSettings();
   refresh();
+  setTimeout(() => { waking = false; refresh(); }, 5000);
 
   // Ouvre les paramètres automatiquement si lancé depuis la roue dentée du widget
   if (window.location.hash === '#settings') {
