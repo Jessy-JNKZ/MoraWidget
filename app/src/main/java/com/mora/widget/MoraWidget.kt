@@ -8,13 +8,21 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 
 class MoraWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        updateAllWidgets(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
+    ) {
         updateAllWidgets(context)
     }
 
@@ -85,6 +93,8 @@ class MoraWidget : AppWidgetProvider() {
             }
         }
 
+        private fun visibleIf(visible: Boolean) = if (visible) View.VISIBLE else View.GONE
+
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MoraWidget::class.java))
@@ -129,7 +139,26 @@ class MoraWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
 
+            val portrait =
+                context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+
             for (id in ids) {
+                // Taille réelle du widget (0 tant que le lanceur ne l'a pas donnée).
+                val options = manager.getAppWidgetOptions(id)
+                val width = options.getInt(
+                    if (portrait) AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+                    else AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                )
+                val height = options.getInt(
+                    if (portrait) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+                    else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                )
+                val narrow = width in 1 until 250
+                val short = height in 1 until 220
+                // Étroit : pas la place pour deux colonnes. Mora pendant la réflexion, sinon le texte.
+                val showAvatar = mode != MODE_FULL_TEXT && !(narrow && mode == MODE_SPLIT && !isThinking)
+                val showHistory = mode != MODE_IDLE && !(narrow && mode == MODE_SPLIT && isThinking)
+
                 val serviceIntent = Intent(context, MoraWidgetService::class.java).apply {
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                     data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
@@ -146,20 +175,11 @@ class MoraWidget : AppWidgetProvider() {
                         if (isThinking) View.VISIBLE else View.GONE
                     )
 
-                    when (mode) {
-                        MODE_IDLE -> {
-                            setViewVisibility(R.id.mora_widget_avatar_wrap, View.VISIBLE)
-                            setViewVisibility(R.id.mora_widget_history_wrap, View.GONE)
-                        }
-                        MODE_SPLIT -> {
-                            setViewVisibility(R.id.mora_widget_avatar_wrap, View.VISIBLE)
-                            setViewVisibility(R.id.mora_widget_history_wrap, View.VISIBLE)
-                        }
-                        MODE_FULL_TEXT -> {
-                            setViewVisibility(R.id.mora_widget_avatar_wrap, View.GONE)
-                            setViewVisibility(R.id.mora_widget_history_wrap, View.VISIBLE)
-                        }
-                    }
+                    setViewVisibility(R.id.mora_widget_avatar_wrap, visibleIf(showAvatar))
+                    setViewVisibility(R.id.mora_widget_history_wrap, visibleIf(showHistory))
+                    setViewVisibility(R.id.mora_widget_input_bar, visibleIf(!short))
+                    setViewVisibility(R.id.mora_widget_write, visibleIf(short))
+                    setOnClickPendingIntent(R.id.mora_widget_write, inputPending)
 
                     setOnClickPendingIntent(R.id.mora_widget_input_bar, inputPending)
                     setOnClickPendingIntent(R.id.mora_widget_avatar, appPending)

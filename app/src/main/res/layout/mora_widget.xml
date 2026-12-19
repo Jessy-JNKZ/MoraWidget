@@ -15,6 +15,17 @@
         android:gravity="end|center_vertical"
         android:orientation="horizontal">
 
+        <!-- Remplace la barre de saisie quand le widget est peu haut -->
+        <ImageView
+            android:id="@+id/mora_widget_write"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/write_to_mora"
+            android:padding="12dp"
+            android:src="@drawable/ic_write"
+            android:tint="@color/text_secondary"
+            android:visibility="gone" />
+
         <ImageView
             android:id="@+id/mora_widget_toggle"
             android:layout_width="48dp"
