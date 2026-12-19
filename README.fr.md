@@ -25,19 +25,23 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="screenshots/widget-idle.jpg" alt="Widget au repos : Mora centrée avec un fondu radial"><br><sub><b>Repos</b> — Mora en grand format</sub></td>
-    <td align="center" width="50%"><img src="screenshots/widget-thinking.jpg" alt="Widget en réflexion : anneau de chargement autour de Mora pendant la requête"><br><sub><b>Réflexion</b> — anneau autour de l'avatar</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/widget-split.jpg" alt="Widget en mode Split : Mora à gauche, bulles de tchat à droite"><br><sub><b>Split</b> — Mora et la conversation</sub></td>
-    <td align="center"><img src="screenshots/widget-full-text.jpg" alt="Widget en plein texte : bulles sur toute la largeur"><br><sub><b>Plein texte</b> — toute la largeur pour lire</sub></td>
+    <td align="center" width="33%"><img src="screenshots/widget-idle.jpg" alt="Widget au repos : Mora en grand format"><br><sub><b>Repos</b> — Mora en grand format</sub></td>
+    <td align="center" width="33%"><img src="screenshots/widget-waking.jpg" alt="Widget au réveil, à côté de la conversation"><br><sub><b>Réveil</b> — au dépliage</sub></td>
+    <td align="center" width="33%"><img src="screenshots/widget-split.jpg" alt="Widget en mode Split : Mora à gauche, bulles de tchat à droite"><br><sub><b>Split</b> — Mora et la conversation</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="screenshots/app-chat.jpg" alt="Écran de conversation de l'application compagnon" width="300"><br><sub><b>Application</b> — tchat plein écran</sub></td>
-    <td align="center" width="50%"><img src="screenshots/app-settings.jpg" alt="Paramètres de l'application : clé API Gemini et personnalité" width="300"><br><sub><b>Paramètres</b> — clé API et personnalité</sub></td>
+    <td align="center" width="50%"><img src="screenshots/app-chat.jpg" alt="Écran de conversation de l'application" width="300"><br><sub><b>Application</b> — tchat plein écran</sub></td>
+    <td align="center" width="50%"><img src="screenshots/app-settings.jpg" alt="Paramètres de Mora : clé API, personnalité et voix" width="300"><br><sub><b>Mora</b> — clé API, personnalité et voix</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/settings-app.jpg" alt="Paramètres d'apparence de l'application" width="300"><br><sub><b>Apparence</b> — thème et couleurs de l'application</sub></td>
+    <td align="center" width="50%"><img src="screenshots/settings-widget.jpg" alt="Paramètres du widget" width="300"><br><sub><b>Widget</b> — couleurs et comportement</sub></td>
   </tr>
 </table>
 
