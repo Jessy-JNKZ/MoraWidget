@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:autoStart="true"
-    android:flipInterval="125">
+    android:flipInterval="166">
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -186,64 +186,4 @@
         android:contentDescription="@string/mora"
         android:scaleType="fitCenter"
         android:src="@drawable/mora_repos_29" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_30" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_31" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_32" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_33" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_34" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_35" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_36" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_37" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_38" />
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/mora"
-        android:scaleType="fitCenter"
-        android:src="@drawable/mora_repos_39" />
 </ViewFlipper>

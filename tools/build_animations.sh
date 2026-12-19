@@ -6,7 +6,7 @@
 # Pour chaque <humeur>.mp4 : détourage, recadrage sur Mora, puis
 #   - widget : 50 images (10 par seconde) de 288 px au plus, soit ~16 Mo en mémoire,
 #     et le ViewFlipper layout/avatar_<humeur>.xml. « repos » est à l'essai en
-#     haute définition : 40 images (8 par seconde) de 432 px, soit ~27 Mo ;
+#     haute définition : 30 images (6 par seconde) de 576 px, soit ~35 Mo ;
 #   - application : assets/mora-<humeur>.webp, animé à 10 images/s, 480 px au plus.
 # La cadence du widget doit correspondre à frameMs dans Animations.kt.
 set -euo pipefail
@@ -21,7 +21,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 command -v cygpath >/dev/null && work=$(cygpath -m "$work")
 
-# Détoure la vidéo $video vers le dossier $2, à $1 images par seconde.
+# Détoure la vidéo $video vers le dossier $2, à $1 images par seconde et à
+# $3 px avant recadrage.
 extract() {
     mkdir -p "$2"
 
@@ -32,7 +33,7 @@ extract() {
 
     # Le despill retire le reflet vert des bords.
     "$ffmpeg" -v error -i "$video" \
-        -vf "${flip}fps=$1,chromakey=0x00FF00:0.16:0.06,despill=type=green,scale=720:720:flags=lanczos,format=rgba" \
+        -vf "${flip}fps=$1,chromakey=0x00FF00:0.16:0.06,despill=type=green,scale=$3:$3:flags=lanczos,format=rgba" \
         -frames:v $((5 * $1)) "$2/%02d.png"
 
     # Cadre commun à toutes les images, pour que Mora ne saute pas pendant la boucle.
@@ -47,15 +48,15 @@ fi
 for mood in "$@"; do
     video="art/videos/$mood.mp4"
     case "$mood" in
-        repos) fps=8 size=432 ;;
+        repos) fps=6 size=576 ;;
         *) fps=$APP_FPS size=288 ;;
     esac
     app="$work/$mood-app"
-    extract $APP_FPS "$app"
+    extract $APP_FPS "$app" 720
     tmp=$app
-    if [ "$fps" != "$APP_FPS" ]; then
+    if [ "$size" -gt 288 ]; then
         tmp="$work/$mood-widget"
-        extract "$fps" "$tmp"
+        extract "$fps" "$tmp" 1440
     fi
 
     rm -f "$DRAWABLE/mora_${mood}_"*.webp
@@ -74,7 +75,7 @@ for mood in "$@"; do
     n=0
     for frame in "$tmp"/*.png; do
         name=$(printf "mora_%s_%02d" "$mood" "$n")
-        magick "$frame" -resize "${size}x$size" -quality 80 -define webp:alpha-quality=90 "$DRAWABLE/$name.webp"
+        magick "$frame" -resize "${size}x$size" -quality 85 -define webp:alpha-quality=90 "$DRAWABLE/$name.webp"
         {
             echo '    <ImageView'
             echo '        android:layout_width="match_parent"'
