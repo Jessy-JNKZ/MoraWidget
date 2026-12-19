@@ -225,41 +225,28 @@
 </div>
 
 <script>
-  const DEFAULT_SYSTEM_PROMPT = 'Tu es Mora, une assistante virtuelle gaming/ops. Adresse toujours l\'utilisateur par "Commander" (jamais de vouvoiement). Réponds en français, de manière concise et directe.';
+  // Les données et l'appel à Gemini sont côté natif (AndroidBridge), partagés avec le widget.
+  const bridge = window.AndroidBridge;
+  let shownHistory = null;
 
-  let history = [];
-
-  function loadHistory() {
-    try {
-      if (window.AndroidBridge && AndroidBridge.getHistory) {
-        history = JSON.parse(AndroidBridge.getHistory() || '[]');
-      } else {
-        history = JSON.parse(localStorage.getItem('mora_history') || '[]');
-      }
-    } catch {
-      history = [];
+  // La v1.0 gardait la personnalité et la clé dans le localStorage de la WebView.
+  function migrateSettings() {
+    const prompt = localStorage.getItem('mora_system_prompt');
+    const key = localStorage.getItem('mora_gemini_api_key');
+    if (prompt || key) {
+      const current = JSON.parse(bridge.getSettings());
+      bridge.saveSettings(current.apiKey || key || '', prompt || current.systemPrompt);
     }
-    renderHistory();
-  }
-
-  function saveHistory() {
-    const json = JSON.stringify(history);
-    localStorage.setItem('mora_history', json);
-    if (window.AndroidBridge && AndroidBridge.saveHistory) {
-      AndroidBridge.saveHistory(json);
-    }
-  }
-
-  function clearHistory() {
-    history = [];
-    saveHistory();
-    renderHistory();
+    localStorage.clear();
   }
 
   function renderHistory() {
+    const json = bridge.getHistory();
+    if (json === shownHistory) return;
+    shownHistory = json;
     const container = document.getElementById('chatContainer');
     container.innerHTML = '';
-    history.forEach(item => {
+    JSON.parse(json).forEach(item => {
       const div = document.createElement('div');
       div.className = 'msg ' + (item.role === 'user' ? 'user' : 'mora');
       div.textContent = item.text;
@@ -274,72 +261,44 @@
     if (!img.getAttribute('src').endsWith(gif)) img.src = gif;
   }
 
+  // Appelée par MainActivity à chaque changement des données.
+  function refresh() {
+    renderHistory();
+    setState(bridge.isThinking() ? 'recherche...' : 'repos', 'mora-' + bridge.getAvatar() + '.gif');
+  }
+
+  function clearHistory() {
+    bridge.clearHistory();
+    refresh();
+  }
+
   function toggleSettings(open) {
     if (open) {
-      document.getElementById('apiKey').value = localStorage.getItem('mora_gemini_api_key') || '';
-      document.getElementById('systemPrompt').value = localStorage.getItem('mora_system_prompt') || DEFAULT_SYSTEM_PROMPT;
+      const settings = JSON.parse(bridge.getSettings());
+      document.getElementById('apiKey').value = settings.apiKey;
+      document.getElementById('systemPrompt').value = settings.systemPrompt;
     }
     document.getElementById('settingsOverlay').classList.toggle('open', open);
   }
 
   function saveSettings() {
-    const key = document.getElementById('apiKey').value.trim();
-    localStorage.setItem('mora_gemini_api_key', key);
-    if (window.AndroidBridge && AndroidBridge.saveApiKey) {
-      AndroidBridge.saveApiKey(key);
-    }
-    const sysPrompt = document.getElementById('systemPrompt').value.trim() || DEFAULT_SYSTEM_PROMPT;
-    localStorage.setItem('mora_system_prompt', sysPrompt);
+    bridge.saveSettings(
+      document.getElementById('apiKey').value.trim(),
+      document.getElementById('systemPrompt').value.trim()
+    );
     toggleSettings(false);
   }
 
-  async function sendMessage() {
+  function sendMessage() {
     const input = document.getElementById('promptInput');
     const text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-
-    history.push({ role: 'user', text });
-    saveHistory();
-    renderHistory();
-
-    setState('recherche...', 'mora-travail.gif');
-    const apiKey = (localStorage.getItem('mora_gemini_api_key') || '').trim();
-    if (!apiKey) {
-      history.push({ role: 'mora', text: 'Ajoute ta clé API Gemini via la roue dentée ⚙.' });
-      saveHistory();
-      renderHistory();
-      setState('repos', 'mora-celebration.gif');
-      return;
-    }
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: (localStorage.getItem('mora_system_prompt') || DEFAULT_SYSTEM_PROMPT).trim() }]
-          },
-          contents: [{ parts: [{ text }] }]
-        })
-      });
-      const data = await res.json();
-      const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Erreur API.';
-      history.push({ role: 'mora', text: answer.trim() });
-      saveHistory();
-      renderHistory();
-      setState('repos', 'mora-celebration.gif');
-    } catch (e) {
-      history.push({ role: 'mora', text: 'Erreur réseau : ' + e.message });
-      saveHistory();
-      renderHistory();
-      setState('repos', 'mora-idle.gif');
-    }
+    // Si une réponse est en cours, le texte reste dans le champ.
+    if (text && bridge.sendMessage(text)) input.value = '';
+    refresh();
   }
 
-  loadHistory();
-  setState('repos', 'mora-celebration.gif');
+  migrateSettings();
+  refresh();
 
   // Ouvre les paramètres automatiquement si lancé depuis la roue dentée du widget
   if (window.location.hash === '#settings') {
