@@ -6,4 +6,6 @@
     <string name="send">Envoyer</string>
     <string name="write_to_mora">Écrire à Mora…</string>
     <string name="widget_description">Discute avec Mora depuis l\'écran d\'accueil</string>
+    <string name="clear_history">Effacer la conversation</string>
+    <string name="clear_confirm">Touche encore la corbeille pour effacer</string>
 </resources>

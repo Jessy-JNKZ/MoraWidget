@@ -12,8 +12,10 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.Toast
 
 class MoraWidget : AppWidgetProvider() {
 
@@ -46,6 +48,7 @@ class MoraWidget : AppWidgetProvider() {
                 }
                 updateAllWidgets(context)
             }
+            ACTION_CLEAR -> confirmClear(context)
             ACTION_EXPAND_TEXT -> {
                 MoraStore.setMode(context, MODE_FULL_TEXT)
                 scheduleIdleReset(context)
@@ -57,6 +60,9 @@ class MoraWidget : AppWidgetProvider() {
     companion object {
         const val ACTION_TOGGLE_MODE = "com.mora.widget.ACTION_TOGGLE_MODE"
         const val ACTION_EXPAND_TEXT = "com.mora.widget.ACTION_EXPAND_TEXT"
+        const val ACTION_CLEAR = "com.mora.widget.ACTION_CLEAR"
+        private const val CLEAR_CONFIRM_MS = 5_000L
+        private const val KEY_CLEAR_ARMED = "clear_armed_at"
 
         const val MODE_IDLE = 0       // Mora centrée seule
         const val MODE_SPLIT = 1      // Mora à gauche + bulles à droite
@@ -91,6 +97,20 @@ class MoraWidget : AppWidgetProvider() {
             } else {
                 MoraStore.setMode(context, MODE_IDLE)
                 updateAllWidgets(context)
+            }
+        }
+
+        // Deux touches, pour qu'un geste accidentel n'efface rien.
+        private fun confirmClear(context: Context) {
+            val prefs = MoraStore.prefs(context)
+            val now = SystemClock.elapsedRealtime()
+            if (now - prefs.getLong(KEY_CLEAR_ARMED, -CLEAR_CONFIRM_MS) in 0 until CLEAR_CONFIRM_MS) {
+                prefs.edit().remove(KEY_CLEAR_ARMED).apply()
+                MoraStore.clearHistory(context)
+                updateAllWidgets(context)
+            } else {
+                prefs.edit().putLong(KEY_CLEAR_ARMED, now).apply()
+                Toast.makeText(context, R.string.clear_confirm, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -150,6 +170,12 @@ class MoraWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val clearPending = PendingIntent.getBroadcast(
+                context, 6,
+                Intent(context, MoraWidget::class.java).apply { action = ACTION_CLEAR },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
             val expandTemplatePending = PendingIntent.getBroadcast(
                 context, 5,
                 Intent(context, MoraWidget::class.java).apply { action = ACTION_EXPAND_TEXT },
@@ -197,6 +223,8 @@ class MoraWidget : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.mora_widget_avatar, appPending)
                     setOnClickPendingIntent(R.id.mora_widget_settings, settingsPending)
                     setOnClickPendingIntent(R.id.mora_widget_toggle, togglePending)
+                    setViewVisibility(R.id.mora_widget_clear, visibleIf(showHistory))
+                    setOnClickPendingIntent(R.id.mora_widget_clear, clearPending)
                 }
 
                 manager.updateAppWidget(id, views)

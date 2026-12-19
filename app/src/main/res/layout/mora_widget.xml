@@ -27,6 +27,15 @@
             android:visibility="gone" />
 
         <ImageView
+            android:id="@+id/mora_widget_clear"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/clear_history"
+            android:padding="13dp"
+            android:src="@drawable/ic_delete"
+            android:tint="@color/text_secondary" />
+
+        <ImageView
             android:id="@+id/mora_widget_toggle"
             android:layout_width="48dp"
             android:layout_height="48dp"
