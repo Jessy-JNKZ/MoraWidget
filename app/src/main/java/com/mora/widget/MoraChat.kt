@@ -4,6 +4,7 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.PersistableBundle
 
@@ -33,7 +34,12 @@ object MoraChat {
         MoraWidget.scheduleIdleReset(app, MoraStore.THINKING_TIMEOUT_MS + 1_000)
         MoraWidget.updateAllWidgets(app)
 
-        schedule(app, requestId, fromWidget)
+        // Hors ligne, le job attendrait le réseau sans rien dire : on répond tout de suite.
+        if (app.getSystemService(ConnectivityManager::class.java).activeNetwork == null) {
+            finish(app, requestId, "Erreur réseau, Commander.", true)
+        } else {
+            schedule(app, requestId, fromWidget)
+        }
         return true
     }
 
@@ -41,6 +47,7 @@ object MoraChat {
     private fun schedule(context: Context, requestId: Long, fromWidget: Boolean) {
         val scheduler = context.getSystemService(JobScheduler::class.java)
         fun job() = JobInfo.Builder(JOB_REPLY, ComponentName(context, MoraJobService::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setExtras(PersistableBundle().apply {
                 putLong(EXTRA_REQUEST_ID, requestId)
                 putInt("from_widget", if (fromWidget) 1 else 0)

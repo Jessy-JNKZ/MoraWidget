@@ -48,7 +48,7 @@ class MoraWidget : AppWidgetProvider() {
                 if (nextMode != MODE_IDLE) {
                     scheduleIdleReset(context)
                 } else {
-                    cancelIdleReset(context)
+                    if (!MoraStore.isThinking(context)) cancelIdleReset(context)
                 }
                 updateAllWidgets(context)
             }
@@ -230,7 +230,7 @@ class MoraWidget : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.mora_widget_avatar, appPending)
                     setOnClickPendingIntent(R.id.mora_widget_settings, settingsPending)
                     setOnClickPendingIntent(R.id.mora_widget_toggle, togglePending)
-                    setViewVisibility(R.id.mora_widget_clear, visibleIf(showHistory))
+                    setViewVisibility(R.id.mora_widget_clear, visibleIf(showHistory && !narrow))
                     setOnClickPendingIntent(R.id.mora_widget_clear, clearPending)
                 }
 

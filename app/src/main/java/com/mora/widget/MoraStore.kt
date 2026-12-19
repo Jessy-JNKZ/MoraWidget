@@ -72,6 +72,7 @@ object MoraStore {
     /** Efface la conversation et abandonne la requête en cours. */
     @Synchronized
     fun clearHistory(context: Context) {
+        if (thinkingId(context) != 0L) setAvatar(context, "idle")
         prefs(context).edit().remove(KEY_HISTORY).remove(KEY_THINKING_ID).apply()
     }
 
