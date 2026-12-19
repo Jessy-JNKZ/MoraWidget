@@ -125,6 +125,22 @@ object MoraStore {
             .edit().putString(KEY_API, key.trim()).apply()
     }
 
+    fun voice(context: Context) = prefs(context).run {
+        VoiceSettings(
+            enabled = getBoolean("voice_enabled", false),
+            name = getString("voice_name", null) ?: GEMINI_VOICES.first(),
+            style = getString("voice_style", "").orEmpty(),
+        )
+    }
+
+    fun setVoice(context: Context, voice: VoiceSettings) {
+        prefs(context).edit()
+            .putBoolean("voice_enabled", voice.enabled)
+            .putString("voice_name", voice.name)
+            .putString("voice_style", voice.style)
+            .apply()
+    }
+
     fun systemPrompt(context: Context): String =
         prefs(context).getString(KEY_PROMPT, null)?.takeIf { isCustomPrompt(context, it) }
             ?: context.getString(R.string.default_prompt)

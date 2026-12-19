@@ -1,11 +1,14 @@
 package com.mora.widget
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -54,7 +57,7 @@ class MainActivity : Activity() {
             setBackgroundColor("#0F1115".toColorInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif), "AndroidBridge")
+            addJavascriptInterface(AndroidBridge(applicationContext, ::paintBars, ::pickGif, ::askNotifications), "AndroidBridge")
             webViewClient = object : WebViewClient() {
                 // Sert les GIF importés sans donner à la page l'accès aux fichiers.
                 override fun shouldInterceptRequest(
@@ -98,6 +101,15 @@ class MainActivity : Activity() {
         }
     }
 
+    // Pour voir la notification et son bouton « Arrêter » pendant la lecture.
+    private fun askNotifications() = runOnUiThread {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_GIF + 1)
+        }
+    }
+
     private fun pickGif() = runOnUiThread {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
@@ -137,6 +149,7 @@ class MainActivity : Activity() {
         private val context: Context,
         private val onBars: (Int, Boolean) -> Unit,
         private val onImport: () -> Unit,
+        private val onVoiceEnabled: () -> Unit,
     ) {
 
         @JavascriptInterface
@@ -150,6 +163,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun clearHistory() {
+            MoraSpeaker.stop()
             MoraStore.clearHistory(context)
             MoraWidget.updateAllWidgets(context)
         }
@@ -158,6 +172,10 @@ class MainActivity : Activity() {
         fun getSettings(): String = JSONObject()
             .put("apiKey", MoraStore.apiKey(context))
             .put("systemPrompt", MoraStore.systemPrompt(context))
+            .put("voices", JSONArray(GEMINI_VOICES))
+            .put("voice", MoraStore.voice(context).let {
+                JSONObject().put("enabled", it.enabled).put("name", it.name).put("style", it.style)
+            })
             .put("animations", JSONArray().apply {
                 BuiltInAnimation.entries.forEach { put(JSONObject().put("id", it.id)) }
                 CustomAnimations.list(context).forEach {
@@ -178,8 +196,23 @@ class MainActivity : Activity() {
             MoraStore.setApiKey(context, settings.getString("apiKey"))
             MoraStore.setSystemPrompt(context, settings.getString("systemPrompt"))
             Appearance.save(context, settings.getJSONObject("appearance"))
+            settings.optJSONObject("voice")?.let {
+                val voice = voiceFrom(it)
+                MoraStore.setVoice(context, voice)
+                if (voice.enabled) onVoiceEnabled() else MoraSpeaker.stop()
+            }
             MoraWidget.updateAllWidgets(context)
         }
+
+        @JavascriptInterface
+        fun testVoice(apiKey: String, json: String) {
+            val voice = voiceFrom(JSONObject(json))
+            val sample = context.getString(R.string.welcome)
+            thread { MoraSpeaker.speak(context, apiKey, sample, voice) }
+        }
+
+        private fun voiceFrom(json: JSONObject) =
+            VoiceSettings(json.getBoolean("enabled"), json.getString("name"), json.getString("style"))
 
         @JavascriptInterface
         fun migrate(apiKey: String, systemPrompt: String) {

@@ -112,6 +112,7 @@ class MoraWidget : AppWidgetProvider() {
             val now = SystemClock.elapsedRealtime()
             if (now - prefs.getLong(KEY_CLEAR_ARMED, -CLEAR_CONFIRM_MS) in 0 until CLEAR_CONFIRM_MS) {
                 prefs.edit().remove(KEY_CLEAR_ARMED).apply()
+                MoraSpeaker.stop()
                 MoraStore.clearHistory(context)
                 updateAllWidgets(context)
             } else {

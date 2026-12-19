@@ -4,6 +4,7 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.PersistableBundle
@@ -39,6 +40,19 @@ object MoraChat {
 
     // Un job, et non un simple thread : il survit à la fermeture de la saisie.
     private fun schedule(context: Context, requestId: Long, fromWidget: Boolean) {
+        // Avec la voix : un service au premier plan, démarré tant que l'app est à l'écran.
+        if (MoraStore.voice(context).enabled) {
+            val intent = Intent(context, MoraVoiceService::class.java)
+                .putExtra(EXTRA_REQUEST_ID, requestId)
+                .putExtra(MoraVoiceService.EXTRA_FROM_WIDGET, fromWidget)
+            try {
+                context.startForegroundService(intent)
+                return
+            } catch (_: IllegalStateException) {
+                // Démarrage refusé : réponse écrite seulement.
+            }
+        }
+
         val scheduler = context.getSystemService(JobScheduler::class.java)
         fun job() = JobInfo.Builder(JOB_REPLY, ComponentName(context, MoraJobService::class.java))
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
@@ -54,14 +68,17 @@ object MoraChat {
         scheduler.schedule(job().setOverrideDeadline(0).build())
     }
 
-    /** Exécuté par [MoraJobService], hors du thread principal. */
-    fun reply(context: Context, requestId: Long, fromWidget: Boolean) {
-        if (MoraStore.thinkingId(context) != requestId) return
+    /**
+     * Exécuté hors du thread principal. Retourne la réponse de Mora, ou null en
+     * cas d'erreur ou de requête abandonnée.
+     */
+    fun reply(context: Context, requestId: Long, fromWidget: Boolean): String? {
+        if (MoraStore.thinkingId(context) != requestId) return null
 
         val apiKey = MoraStore.apiKey(context)
         if (apiKey.isBlank()) {
             finish(context, requestId, context.getString(R.string.no_api_key), Slot.ERROR)
-            return
+            return null
         }
 
         val prompt = MoraStore.systemPrompt(context) + if (fromWidget) " " + context.getString(R.string.widget_hint) else ""
@@ -69,11 +86,13 @@ object MoraChat {
             val messages = conversationContext(MoraStore.history(context))
             val answer = Gemini.generate(apiKey, prompt, messages)
             finish(context, requestId, answer.text, answer.emotion)
+            return answer.text
         } catch (e: Gemini.ApiException) {
             finish(context, requestId, context.getString(R.string.api_error, e.code), Slot.ERROR)
         } catch (_: Exception) {
             finish(context, requestId, context.getString(R.string.network_error), Slot.ERROR)
         }
+        return null
     }
 
     @Synchronized
