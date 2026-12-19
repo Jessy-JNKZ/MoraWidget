@@ -1,312 +1,501 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Mora — Assistant IA</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --glass-bg: rgba(255, 255, 255, 0.05);
-      --glass-panel: rgba(20, 22, 26, 0.96);
-      --border-gray: rgba(255, 255, 255, 0.14);
-      --border-gray-strong: rgba(255, 255, 255, 0.28);
-      --accent: #289dcc;
-      --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.65);
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      height: 100vh;
-      width: 100vw;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* En-tête compact dégagé de la barre de statut */
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid var(--border-gray);
-      flex-shrink: 0;
-    }
-
-    .header-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-gray);
-    }
-
-    .header-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .header-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .header-status {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border-gray);
-      background: var(--glass-bg);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    /* Zone de conversation plein écran */
-    .chat-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .msg {
-      max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.mora {
-      align-self: flex-start;
-      background: var(--glass-bg);
-      border: 1px solid var(--border-gray);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    /* Barre de saisie dégagée de la barre de navigation en bas */
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px 12px 14px;
-      border-top: 1px solid var(--border-gray);
-      background: rgba(15, 17, 21, 0.95);
-      flex-shrink: 0;
-    }
-
-    input[type="text"], input[type="password"], select, textarea {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-gray);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 10px 16px;
-      outline: none;
-      font-size: 14px;
-    }
-
-    select { border-radius: 10px; padding: 8px 10px; }
-    select option { background: #181a1f; color: #fff; }
-    textarea { width: 100%; border-radius: 10px; padding: 10px; min-height: 110px; resize: vertical; }
-
-    .send-btn {
-      width: 42px;
-      height: 42px;
-      flex: 0 0 42px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Overlay Paramètres dégagé en haut et mieux équilibré */
-    .settings-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--glass-panel);
-      padding: 16px 20px;
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      z-index: 20;
-      overflow-y: auto;
-    }
-    .settings-overlay.open { display: flex; }
-    .settings-header { display: flex; justify-content: space-between; align-items: center; }
-    .settings-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
-    .settings-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-    .btn {
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-gray);
-      background: var(--glass-bg);
-      color: var(--text);
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-accent { background: var(--accent); border-color: transparent; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mora</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #181b21; --text: #fff; --muted: rgba(255,255,255,.65);
+    --border: rgba(255,255,255,.14); --field: rgba(255,255,255,.06);
+    --accent: #1b7fa8; --user-bubble: var(--accent); --mora-bubble: rgba(255,255,255,.05); --avatar-size: 44px;
+  }
+  :root.light { --bg: #f3f5f9; --panel: #fff; --text: #16181d; --muted: rgba(22,24,29,.65); --border: rgba(0,0,0,.14); --field: #fff; --mora-bubble: #fff; }
+  * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+  body { margin: 0; height: 100vh; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: hidden; }
+  [hidden] { display: none !important; }
+  .header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .avatar { width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%; object-fit: cover; background: var(--field); border: 1px solid var(--border); }
+  .grow { flex: 1; min-width: 0; }
+  .title { font-size: 16px; font-weight: 600; }
+  .status, .label { font-size: 12px; color: var(--muted); }
+  .label { display: block; margin-bottom: 6px; }
+  button { font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 18px; flex: 0 0 44px; }
+  .accent { background: var(--accent); border-color: transparent; color: #fff; }
+  .chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; background: var(--user-bubble); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.mora { align-self: flex-start; background: var(--mora-bubble); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .input-row { display: flex; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
+  input[type=text], input[type=password], select, textarea { width: 100%; background: var(--field); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  select option { background: var(--panel); color: var(--text); }
+  textarea { min-height: 110px; resize: vertical; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+  .settings { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; z-index: 20; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+  .tabs { display: flex; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid var(--border); }
+  .tabs button { flex: 1; }
+  .content { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .field { margin: 10px 0; }
+  h3 { font-size: 14px; margin: 18px 0 8px; }
+  .swatch { display: inline-block; width: 44px; height: 32px; border-radius: 8px; border: 1px solid var(--border); padding: 0; }
+  .swatch.auto { background: repeating-linear-gradient(45deg, #888 0 6px, #bbb 6px 12px); }
+  .footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid var(--border); }
+  .preview { border-radius: 24px; border: 1px solid var(--border); padding: 12px; position: relative; overflow: hidden; }
+  .preview .bg { position: absolute; inset: 0; }
+  .preview .body { position: relative; display: flex; gap: 8px; align-items: center; }
+  .preview img { width: 100px; height: 100px; object-fit: contain; }
+  .bubble { padding: 6px 10px; border-radius: 12px; font-size: 12px; margin: 4px 0; width: fit-content; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; z-index: 30; }
+  .sheet > div { width: 100%; background: var(--panel); border-radius: 20px 20px 0 0; padding: 16px; }
+  .sheet input[type=range] { -webkit-appearance: none; height: 24px; border-radius: 12px; margin: 8px 0; }
+  .sheet input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #333; }
+</style>
 </head>
 <body>
 
 <div class="header">
-  <img id="moraImg" class="header-avatar" src="mora-reveil.gif" alt="Mora" />
-  <div class="header-info">
-    <span class="header-title">Mora</span>
-    <span class="header-status" id="stateLabel">démarrage</span>
-  </div>
-  <button class="icon-btn" title="Effacer l'historique" onclick="clearHistory()">🗑</button>
-  <button class="icon-btn" title="Paramètres" onclick="toggleSettings(true)">⚙</button>
+  <img id="avatar" class="avatar" alt="Mora" />
+  <div class="grow"><div class="title">Mora</div><div class="status" id="status"></div></div>
+  <button class="icon-btn" id="clearBtn" data-title="clear">🗑</button>
+  <button class="icon-btn" id="settingsBtn" data-title="settings">⚙</button>
 </div>
-
-<div class="chat-container" id="chatContainer"></div>
-
+<div class="chat" id="chat"></div>
 <div class="input-row">
-  <input type="text" id="promptInput" placeholder="Écrire à Mora..." onkeydown="if(event.key==='Enter') sendMessage()" />
-  <button class="send-btn" onclick="sendMessage()">↑</button>
+  <input type="text" id="prompt" data-placeholder="write" />
+  <button class="icon-btn accent" id="sendBtn" data-title="send">↑</button>
 </div>
 
-<div class="settings-overlay" id="settingsOverlay">
-  <div class="settings-header">
-    <span style="font-size:16px;font-weight:600;">Paramètres</span>
-    <button class="icon-btn" onclick="toggleSettings(false)">×</button>
+<div class="settings" id="settings" hidden>
+  <div class="bar"><span class="grow title" data-t="settings"></span><button class="icon-btn" id="closeBtn" data-title="cancel">×</button></div>
+  <div class="tabs">
+    <button data-tab="app" data-t="tabApp"></button>
+    <button data-tab="widget" data-t="tabWidget"></button>
+    <button data-tab="mora" data-t="tabMora"></button>
   </div>
+  <div class="content">
+    <section id="tab-app">
+      <div class="preview">
+        <div class="bubble" style="margin-left:auto;background:var(--user-bubble);color:#fff" data-t="sampleUser"></div>
+        <div class="bubble" style="background:var(--mora-bubble);border:1px solid var(--border)" data-t="sampleMora"></div>
+      </div>
+      <div class="field"><label class="label" data-t="theme"></label>
+        <select id="theme"><option value="auto" data-t="auto"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select></div>
+      <div id="appColors"></div>
+      <label class="row"><span data-t="showAvatar"></span><input type="checkbox" id="showAvatar" /></label>
+      <div class="field"><label class="label" data-t="avatarSize"></label><input type="range" id="avatarSize" min="32" max="96" /></div>
+    </section>
+
+    <section id="tab-widget">
+      <div class="preview">
+        <div class="bg" id="pvBg"></div>
+        <div class="body">
+          <img id="pvImg" alt="" />
+          <div class="grow">
+            <div class="bubble" id="pvUser" style="margin-left:auto;color:#fff" data-t="sampleUser"></div>
+            <div class="bubble" id="pvMora" data-t="sampleMora"></div>
+          </div>
+        </div>
+      </div>
+      <h3 data-t="colors"></h3>
+      <div id="widgetColors"></div>
+      <div class="field"><label class="label" data-t="opacity"></label><input type="range" id="opacity" min="0" max="100" /></div>
+      <h3 data-t="behaviour"></h3>
+      <div class="field"><label class="label"><span data-t="speed"></span> <span id="speedValue"></span></label><input type="range" id="speed" min="50" max="200" step="10" /></div>
+      <div class="field"><label class="label" data-t="idleDelay"></label>
+        <select id="idleDelay"><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0" data-t="never"></option></select></div>
+      <label class="row"><span data-t="ring"></span><input type="checkbox" id="ring" /></label>
+      <h3 data-t="animations"></h3>
+      <div id="slots"></div>
+      <div id="importBlock" hidden>
+        <h3 data-t="myAnimations"></h3>
+        <div id="customList"></div>
+        <button id="importBtn" data-t="importGif"></button>
+        <p class="label" data-t="importHelp"></p>
+      </div>
+    </section>
+
+    <section id="tab-mora">
+      <div class="field"><label class="label" data-t="apiKey"></label><input type="password" id="apiKey" placeholder="AIza..." /></div>
+      <div class="field"><label class="label" data-t="personality"></label><textarea id="systemPrompt"></textarea></div>
+      <div id="voiceBlock" hidden>
+        <h3 data-t="voice"></h3>
+        <label class="row"><span data-t="voiceEnabled"></span><input type="checkbox" id="voiceEnabled" /></label>
+        <div class="field"><label class="label" data-t="voice"></label><select id="voiceName"></select></div>
+        <div class="field"><label class="label" data-t="voiceStyle"></label><input type="text" id="voiceStyle" data-placeholder="voiceStyleHint" /></div>
+        <button id="voiceTest" data-t="voiceTest"></button>
+        <p class="label" data-t="voiceHelp"></p>
+      </div>
+    </section>
+  </div>
+  <div class="footer"><button id="resetBtn" data-t="reset"></button><button class="accent" id="saveBtn" data-t="save"></button></div>
+</div>
+
+<div class="sheet" id="picker" hidden>
   <div>
-    <label class="settings-label" for="apiKey">Clé API Gemini</label>
-    <input type="password" id="apiKey" style="width:100%;" placeholder="AIza..." />
-  </div>
-  <div>
-    <label class="settings-label" for="systemPrompt">Personnalité (instruction système)</label>
-    <textarea id="systemPrompt"></textarea>
-  </div>
-  <div class="settings-footer">
-    <button class="btn" onclick="toggleSettings(false)">Annuler</button>
-    <button class="btn btn-accent" onclick="saveSettings()">Enregistrer</button>
+    <div class="row"><span class="title" id="pickerTitle"></span><span class="swatch" id="pickerSwatch"></span></div>
+    <input type="range" id="hue" min="0" max="360" />
+    <input type="range" id="sat" min="0" max="100" />
+    <input type="range" id="val" min="0" max="100" />
+    <div class="field"><input type="text" id="hex" maxlength="7" /></div>
+    <div class="row"><button id="pickerAuto" data-t="defaultColor"></button><button class="accent" id="pickerOk">OK</button></div>
   </div>
 </div>
 
 <script>
-  // Les données et l'appel à Gemini sont côté natif (AndroidBridge), partagés avec le widget.
+  // Les données et les appels à Gemini sont côté natif (AndroidBridge), partagés avec le widget.
   const bridge = window.AndroidBridge;
+  const $ = id => document.getElementById(id);
+  const french = navigator.language.toLowerCase().startsWith('fr');
+  document.documentElement.lang = french ? 'fr' : 'en';
+
+  // [anglais, français]
+  const TEXTS = {
+    settings: ['Settings', 'Paramètres'], clear: ['Clear history', "Effacer l'historique"], send: ['Send', 'Envoyer'],
+    write: ['Write to Mora…', 'Écrire à Mora…'], idle: ['idle', 'repos'], searching: ['thinking…', 'recherche…'],
+    tabApp: ['App', 'Application'], tabWidget: ['Widget', 'Widget'], tabMora: ['Mora', 'Mora'],
+    theme: ['Theme', 'Thème'], auto: ['Automatic', 'Automatique'], light: ['Light', 'Clair'], dark: ['Dark', 'Sombre'],
+    showAvatar: ['Animated avatar', 'Avatar animé'], avatarSize: ['Avatar size', "Taille de l'avatar"],
+    colors: ['Colors', 'Couleurs'], accent: ['Accent', 'Accent'], background: ['Background', 'Fond'], text: ['Text', 'Texte'],
+    userBubble: ['My bubbles', 'Mes bulles'], moraBubble: ["Mora's bubbles", 'Bulles de Mora'],
+    opacity: ['Background opacity', 'Opacité du fond'], behaviour: ['Behaviour', 'Comportement'],
+    speed: ['Animation speed', "Vitesse d'animation"], idleDelay: ['Return to rest after', 'Retour au repos après'],
+    never: ['Never', 'Jamais'], ring: ['Thinking ring', 'Anneau de réflexion'], animations: ['Animation per situation', 'Animation par situation'],
+    myAnimations: ['My animations', 'Mes animations'], importGif: ['Import a GIF', 'Importer un GIF'],
+    importHelp: ['Square GIF with a transparent background, about 5 s, 15 MB at most.', 'GIF carré à fond transparent, environ 5 s, 15 Mo maximum.'],
+    remove: ['Delete', 'Supprimer'], apiKey: ['Gemini API key', 'Clé API Gemini'], personality: ['Personality (system instruction)', 'Personnalité (instruction système)'],
+    voice: ['Voice', 'Voix'], voiceEnabled: ['Read answers aloud', 'Lire les réponses à voix haute'],
+    voiceStyle: ['Speaking style (optional)', 'Ton (facultatif)'], voiceStyleHint: ['e.g. cheerful and calm', 'ex. enjouée et calme'],
+    voiceTest: ['Listen to a sample', 'Écouter un essai'], voiceHelp: ['Each spoken answer uses one extra Gemini request.', 'Chaque réponse parlée utilise une requête Gemini de plus.'],
+    reset: ['Reset this tab', 'Réinitialiser cet onglet'], save: ['Save', 'Enregistrer'], cancel: ['Close', 'Fermer'], defaultColor: ['Default', 'Par défaut'],
+    sampleUser: ['Status report?', 'Au rapport ?'], sampleMora: ['All systems ready, Commander.', 'Systèmes prêts, Commander.'],
+    repos: ['Rest', 'Repos'], reveil: ['Waking up', 'Réveil'], travail: ['Thinking', 'Réflexion'], erreur: ['Error', 'Erreur'],
+    neutre: ['Neutral answer', 'Réponse neutre'], heureuse: ['Happy', 'Heureuse'], en_colere: ['Angry', 'En colère'], triste: ['Sad', 'Triste'],
+    surprise: ['Surprised', 'Surprise'], jeu: ['Playful', 'Jeu'], creation: ['Creating', 'Création'],
+    b_idle: ['Idle', 'Repos'], b_travail: ['Working', 'Au travail'], b_celebration: ['Celebration', 'Célébration'], b_reveil: ['Wake-up', 'Réveil'], b_creation: ['Creation', 'Création'],
+  };
+  const t = key => (TEXTS[key] || [key, key])[french ? 1 : 0];
+
+  function translate() {
+    document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+    document.querySelectorAll('[data-title]').forEach(e => { e.title = t(e.dataset.title); e.setAttribute('aria-label', e.title); });
+    document.querySelectorAll('[data-placeholder]').forEach(e => e.placeholder = t(e.dataset.placeholder));
+  }
+
+  const APP_COLORS = ['accent', 'userBubble', 'moraBubble'];
+  const WIDGET_COLORS = ['background', 'text', 'accent', 'userBubble', 'moraBubble'];
+  const WIDGET_DEFAULTS = { opacity: null, speed: 100, idleDelay: 30, ring: true };
+
+  let data = null;   // réglages lus à l'ouverture
+  let draft = null;  // apparence en cours de modification
+  let tab = 'app';
   let shownHistory = null;
   let waking = true; // animation de réveil à l'ouverture
 
-  // La v1.0 gardait la personnalité et la clé dans le localStorage de la WebView.
-  function migrateSettings() {
-    const prompt = localStorage.getItem('mora_system_prompt');
-    const key = localStorage.getItem('mora_gemini_api_key');
-    if (prompt || key) {
-      const current = JSON.parse(bridge.getSettings());
-      bridge.saveSettings(current.apiKey || key || '', prompt || current.systemPrompt);
-    }
-    localStorage.clear();
-  }
-
+  // ---------- Conversation ----------
   function renderHistory() {
     const json = bridge.getHistory();
     if (json === shownHistory) return;
     shownHistory = json;
-    const container = document.getElementById('chatContainer');
-    container.innerHTML = '';
+    const chat = $('chat');
+    chat.innerHTML = '';
     JSON.parse(json).forEach(item => {
       const div = document.createElement('div');
       div.className = 'msg ' + (item.role === 'user' ? 'user' : 'mora');
       div.textContent = item.text;
-      container.appendChild(div);
+      chat.appendChild(div);
     });
-    container.scrollTop = container.scrollHeight;
+    chat.scrollTop = chat.scrollHeight;
   }
 
-  function setState(label, gif) {
-    document.getElementById('stateLabel').textContent = label;
-    const img = document.getElementById('moraImg');
-    if (!img.getAttribute('src').endsWith(gif)) img.src = gif;
+  function setImage(img, url) {
+    if (img.getAttribute('src') !== url) img.src = url;
   }
 
   // Appelée par MainActivity à chaque changement des données.
   function refresh() {
     renderHistory();
-    if (waking && !bridge.isThinking()) return;
-    setState(bridge.isThinking() ? 'recherche...' : 'repos', 'mora-' + bridge.getAvatar() + '.gif');
+    const thinking = bridge.isThinking();
+    $('status').textContent = t(thinking ? 'searching' : 'idle');
+    setImage($('avatar'), bridge.avatarUrl(waking && !thinking ? 'reveil' : ''));
   }
 
-  function clearHistory() {
-    bridge.clearHistory();
-    refresh();
-  }
-
-  function toggleSettings(open) {
-    if (open) {
-      const settings = JSON.parse(bridge.getSettings());
-      document.getElementById('apiKey').value = settings.apiKey;
-      document.getElementById('systemPrompt').value = settings.systemPrompt;
-    }
-    document.getElementById('settingsOverlay').classList.toggle('open', open);
-  }
-
-  function saveSettings() {
-    bridge.saveSettings(
-      document.getElementById('apiKey').value.trim(),
-      document.getElementById('systemPrompt').value.trim()
-    );
-    toggleSettings(false);
-  }
-
-  function sendMessage() {
-    const input = document.getElementById('promptInput');
+  function send() {
+    const input = $('prompt');
     const text = input.value.trim();
     // Si une réponse est en cours, le texte reste dans le champ.
     if (text && bridge.sendMessage(text)) input.value = '';
     refresh();
   }
 
+  // ---------- Apparence de l'application ----------
+  function applyApp(app) {
+    const root = document.documentElement;
+    const light = app.theme === 'light' || (app.theme !== 'dark' && !bridge.isNight());
+    root.classList.toggle('light', light);
+    const set = (name, value) => value ? root.style.setProperty(name, value) : root.style.removeProperty(name);
+    set('--accent', app.accent);
+    set('--user-bubble', app.userBubble);
+    set('--mora-bubble', app.moraBubble);
+    set('--avatar-size', (app.avatarSize || 44) + 'px');
+    $('avatar').hidden = app.showAvatar === false;
+    bridge.setBarsColor(light ? '#f3f5f9' : '#0f1115', light);
+  }
+
+  function savedAppearance() {
+    const stored = JSON.parse(bridge.getAppearance());
+    const widget = Object.assign({}, WIDGET_DEFAULTS, stored.widget);
+    widget.anim = Object.assign({}, widget.anim);
+    return { app: Object.assign({ theme: 'auto' }, stored.app), widget };
+  }
+
+  // ---------- Réglages ----------
+  function colorRows(container, scope, keys) {
+    container.innerHTML = '';
+    keys.forEach(key => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const label = document.createElement('span');
+      label.textContent = t(key);
+      const swatch = document.createElement('button');
+      swatch.className = 'swatch' + (draft[scope][key] ? '' : ' auto');
+      swatch.style.background = draft[scope][key] || '';
+      swatch.setAttribute('aria-label', t(key));
+      swatch.onclick = () => openPicker(t(key), draft[scope][key], color => {
+        if (color) draft[scope][key] = color; else delete draft[scope][key];
+        renderSettings();
+      });
+      row.append(label, swatch);
+      container.appendChild(row);
+    });
+  }
+
+  const animationName = a => a.custom ? a.name : t('b_' + a.id);
+
+  function renderSlots() {
+    const container = $('slots');
+    container.innerHTML = '';
+    data.slots.forEach(slot => {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.className = 'label';
+      label.textContent = t(slot.id);
+      const select = document.createElement('select');
+      data.animations.forEach(a => select.add(new Option(animationName(a), a.id)));
+      const chosen = draft.widget.anim[slot.id];
+      select.value = data.animations.some(a => a.id === chosen) ? chosen : slot.fallback;
+      select.onchange = () => { draft.widget.anim[slot.id] = select.value; renderPreview(select.value); };
+      field.append(label, select);
+      container.appendChild(field);
+    });
+  }
+
+  function renderCustomList() {
+    const list = $('customList');
+    list.innerHTML = '';
+    data.animations.filter(a => a.custom).forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const name = document.createElement('span');
+      name.textContent = a.name;
+      const remove = document.createElement('button');
+      remove.textContent = t('remove');
+      remove.onclick = () => { bridge.deleteAnimation(a.id); reloadAnimations(); };
+      row.append(name, remove);
+      list.appendChild(row);
+    });
+  }
+
+  // Appelée aussi par MainActivity après un import.
+  function reloadAnimations() {
+    if (!data) return;
+    data.animations = JSON.parse(bridge.getSettings()).animations;
+    renderSettings();
+    refresh();
+  }
+
+  function renderPreview(animation) {
+    applyApp(draft.app);
+    const w = draft.widget;
+    const light = document.documentElement.classList.contains('light');
+    $('pvBg').style.background = w.background || (light ? '#f3f5f9' : '#15181e');
+    $('pvBg').style.opacity = (w.opacity ?? 90) / 100;
+    $('pvUser').style.background = w.userBubble || w.accent || '#1b7fa8';
+    $('pvMora').style.background = w.moraBubble || (light ? '#fff' : 'rgba(255,255,255,.2)');
+    $('pvMora').style.color = w.text || (light ? '#16181d' : '#fff');
+    setImage($('pvImg'), bridge.animationUrl(animation || w.anim.repos || 'idle'));
+  }
+
+  function renderSettings() {
+    const { app, widget } = draft;
+    $('theme').value = app.theme;
+    $('showAvatar').checked = app.showAvatar !== false;
+    $('avatarSize').value = app.avatarSize || 44;
+    $('opacity').value = widget.opacity ?? 90;
+    $('speed').value = widget.speed;
+    $('speedValue').textContent = widget.speed + ' %';
+    $('idleDelay').value = widget.idleDelay;
+    $('ring').checked = widget.ring;
+    colorRows($('appColors'), 'app', APP_COLORS);
+    colorRows($('widgetColors'), 'widget', WIDGET_COLORS);
+    renderSlots();
+    renderCustomList();
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('accent', b.dataset.tab === tab));
+    ['app', 'widget', 'mora'].forEach(name => $('tab-' + name).hidden = name !== tab);
+    renderPreview();
+  }
+
+  function openSettings() {
+    data = JSON.parse(bridge.getSettings());
+    draft = savedAppearance();
+    $('apiKey').value = data.apiKey;
+    $('systemPrompt').value = data.systemPrompt;
+    $('importBlock').hidden = !bridge.importAnimation;
+    $('voiceBlock').hidden = !data.voices;
+    if (data.voices) {
+      const select = $('voiceName');
+      select.innerHTML = '';
+      data.voices.forEach(v => select.add(new Option(v, v)));
+      select.value = data.voice.name;
+      $('voiceEnabled').checked = data.voice.enabled;
+      $('voiceStyle').value = data.voice.style;
+    }
+    $('settings').hidden = false;
+    renderSettings();
+  }
+
+  function closeSettings() {
+    $('settings').hidden = true;
+    applyApp(savedAppearance().app);
+    data = null;
+  }
+
+  const voiceSettings = () => ({ enabled: $('voiceEnabled').checked, name: $('voiceName').value, style: $('voiceStyle').value.trim() });
+
+  function save() {
+    bridge.saveSettings(JSON.stringify({
+      apiKey: $('apiKey').value.trim(),
+      systemPrompt: $('systemPrompt').value.trim(),
+      appearance: draft,
+      voice: data.voices ? voiceSettings() : null,
+    }));
+    closeSettings();
+    refresh();
+  }
+
+  function reset() {
+    if (tab === 'app') draft.app = { theme: 'auto' };
+    if (tab === 'widget') draft.widget = Object.assign({}, WIDGET_DEFAULTS, { anim: {} });
+    if (tab === 'mora') {
+      $('systemPrompt').value = '';
+      $('voiceEnabled').checked = false;
+      $('voiceStyle').value = '';
+    }
+    renderSettings();
+  }
+
+  // ---------- Sélecteur de couleur libre (teinte, saturation, luminosité) ----------
+  let pickerDone = null;
+
+  function hsvToHex(h, s, v) {
+    const f = n => {
+      const k = (n + h / 60) % 6;
+      return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0');
+    };
+    return '#' + f(5) + f(3) + f(1);
+  }
+
+  function hexToHsv(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return [h, max ? d / max : 0, max];
+  }
+
+  const slidersHex = () => hsvToHex(+$('hue').value, $('sat').value / 100, $('val').value / 100);
+
+  function paintPicker(typed) {
+    const h = +$('hue').value, s = $('sat').value / 100, v = $('val').value / 100;
+    const hex = typed || slidersHex();
+    if (!typed) $('hex').value = hex;
+    $('pickerSwatch').style.background = hex;
+    $('hue').style.background = 'linear-gradient(to right,' + [0, 60, 120, 180, 240, 300, 360].map(x => hsvToHex(x, 1, 1)).join(',') + ')';
+    $('sat').style.background = `linear-gradient(to right, ${hsvToHex(h, 0, v)}, ${hsvToHex(h, 1, v)})`;
+    $('val').style.background = `linear-gradient(to right, #000, ${hsvToHex(h, s, 1)})`;
+  }
+
+  function setSliders(hex) {
+    const [h, s, v] = hexToHsv(hex);
+    $('hue').value = h;
+    $('sat').value = s * 100;
+    $('val').value = v * 100;
+  }
+
+  function openPicker(title, color, done) {
+    pickerDone = done;
+    $('pickerTitle').textContent = title;
+    const start = color || '#1b7fa8';
+    setSliders(start);
+    $('hex').value = start;
+    paintPicker(start);
+    $('picker').hidden = false;
+  }
+
+  function closePicker(color) {
+    $('picker').hidden = true;
+    pickerDone(color);
+  }
+
+  // ---------- Branchements ----------
+  ['hue', 'sat', 'val'].forEach(id => $(id).oninput = () => paintPicker());
+  $('hex').oninput = () => {
+    const hex = $('hex').value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(hex)) { setSliders(hex); paintPicker(hex); }
+  };
+  $('pickerAuto').onclick = () => closePicker(null);
+  $('pickerOk').onclick = () => closePicker(slidersHex());
+  $('picker').onclick = e => { if (e.target === $('picker')) $('picker').hidden = true; };
+
+  $('theme').onchange = () => { draft.app.theme = $('theme').value; renderPreview(); };
+  $('showAvatar').onchange = () => { draft.app.showAvatar = $('showAvatar').checked; renderPreview(); };
+  $('avatarSize').oninput = () => { draft.app.avatarSize = +$('avatarSize').value; renderPreview(); };
+  $('opacity').oninput = () => { draft.widget.opacity = +$('opacity').value; renderPreview(); };
+  $('speed').oninput = () => { draft.widget.speed = +$('speed').value; $('speedValue').textContent = draft.widget.speed + ' %'; };
+  $('idleDelay').onchange = () => draft.widget.idleDelay = +$('idleDelay').value;
+  $('ring').onchange = () => draft.widget.ring = $('ring').checked;
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderSettings(); });
+  $('settingsBtn').onclick = openSettings;
+  $('closeBtn').onclick = closeSettings;
+  $('saveBtn').onclick = save;
+  $('resetBtn').onclick = reset;
+  $('importBtn').onclick = () => bridge.importAnimation();
+  $('voiceTest').onclick = () => bridge.testVoice($('apiKey').value.trim(), JSON.stringify(voiceSettings()));
+  $('clearBtn').onclick = () => { bridge.clearHistory(); refresh(); };
+  $('sendBtn').onclick = send;
+  $('prompt').onkeydown = e => { if (e.key === 'Enter') send(); };
+
+  // La v1.0 gardait la personnalité et la clé dans le localStorage de la WebView.
+  function migrateSettings() {
+    const prompt = localStorage.getItem('mora_system_prompt');
+    const key = localStorage.getItem('mora_gemini_api_key');
+    if (prompt || key) bridge.migrate(key || '', prompt || '');
+    localStorage.clear();
+  }
+
+  translate();
   migrateSettings();
+  applyApp(savedAppearance().app);
   refresh();
   setTimeout(() => { waking = false; refresh(); }, 5000);
 
   // Ouvre les paramètres automatiquement si lancé depuis la roue dentée du widget
-  if (window.location.hash === '#settings') {
-    toggleSettings(true);
-  }
+  if (location.hash === '#settings') openSettings();
 </script>
 </body>
 </html>
