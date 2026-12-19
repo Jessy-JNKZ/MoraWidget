@@ -61,8 +61,8 @@ object MoraChat {
 
         val prompt = MoraStore.systemPrompt(context) + if (fromWidget) WIDGET_HINT else ""
         try {
-            val question = MoraStore.history(context).last { it.isUser }
-            finish(context, requestId, Gemini.generate(apiKey, prompt, listOf(question)), false)
+            val messages = conversationContext(MoraStore.history(context))
+            finish(context, requestId, Gemini.generate(apiKey, prompt, messages), false)
         } catch (e: Gemini.ApiException) {
             finish(context, requestId, "Erreur API (${e.code}), Commander.", true)
         } catch (_: Exception) {
