@@ -1,5 +1,3 @@
-[🇬🇧 English](README.md) | [🇫🇷 Français](README.fr.md)
-
 <div align="center">
 
 <img src="app/src/main/ic_launcher-playstore.png" alt="Mora app icon" width="130">
@@ -13,13 +11,11 @@
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&labelColor=11151C&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Gemini](https://img.shields.io/badge/AI-Gemini%20API-4285F4?style=for-the-badge&labelColor=11151C)](https://ai.google.dev/)
 
-[📥 Download the APK](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+🇬🇧 **English** • [🇫🇷 Français](README.fr.md) • [📥 Download (.apk)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
 
 </div>
 
 **Mora** is a virtual assistant that lives on your home screen: an interactive **native widget** (`RemoteViews`) plus a **companion app** (WebView) for longer chats. Ask her something without opening a thing — she calls you *Commander*.
-
-> The last messages are sent to Gemini as context, and your custom personality applies to both the widget and the app.
 
 ---
 
@@ -96,7 +92,7 @@
 - 🎤 **Dictation** from the widget and the app.
 - 🌍 **English and French**, following the phone language.
 
-> Each message is sent to Gemini on its own: the history is displayed, but not sent back as context. The custom personality applies to the in-app chat; the widget uses its built-in one.
+> The last messages are sent to Gemini as context, and your custom personality applies to both the widget and the app.
 
 ---
 

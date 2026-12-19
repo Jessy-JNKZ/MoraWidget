@@ -1,5 +1,3 @@
-[🇬🇧 English](README.md) | [🇫🇷 Français](README.fr.md)
-
 <div align="center">
 
 <img src="app/src/main/ic_launcher-playstore.png" alt="Icône de l'application Mora" width="130">
@@ -13,7 +11,7 @@
 [![Kotlin](https://img.shields.io/badge/Langage-Kotlin-7F52FF?style=for-the-badge&labelColor=11151C&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Gemini](https://img.shields.io/badge/IA-API%20Gemini-4285F4?style=for-the-badge&labelColor=11151C)](https://ai.google.dev/)
 
-[📥 Télécharger l'APK](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+[🇬🇧 English](README.md) • 🇫🇷 **Français** • [📥 Télécharger (.apk)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
 
 </div>
 
