@@ -12,6 +12,8 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -52,6 +54,7 @@ class MoraWidget : AppWidgetProvider() {
                     if (!MoraStore.isThinking(context)) cancelIdleReset(context)
                 }
                 updateAllWidgets(context)
+                if (MoraStore.slot(context) == Slot.WAKING) endWakingLater(context)
             }
             ACTION_CLEAR -> confirmClear(context)
             ACTION_EXPAND_TEXT -> {
@@ -60,6 +63,19 @@ class MoraWidget : AppWidgetProvider() {
                 updateAllWidgets(context)
             }
         }
+    }
+
+    // Un ViewFlipper boucle sans fin : on le remplace par le repos à la fin du
+    // premier passage. Le délai est court, le récepteur reste actif en attendant ;
+    // un job pourrait arriver bien plus tard.
+    private fun endWakingLater(context: Context) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        Handler(Looper.getMainLooper()).postDelayed({
+            // Replié puis rouvert entre-temps : le réveil en cours a son propre délai.
+            if (MoraStore.slot(app) != Slot.WAKING) updateAllWidgets(app)
+            pending.finish()
+        }, wakingMs(app) + 20)
     }
 
     companion object {
@@ -74,6 +90,21 @@ class MoraWidget : AppWidgetProvider() {
         const val MODE_FULL_TEXT = 2  // Bulles pleine largeur
 
         const val JOB_IDLE = 2
+
+        /** Sous la limite de 10 s d'un récepteur. */
+        const val MAX_WAKING_MS = 9_000L
+
+        /** Durée d'un passage de l'animation de réveil, une image de moins pour ne pas reboucler. */
+        fun wakingMs(context: Context): Long {
+            val style = Appearance.widget(context)
+            val id = style.animationId(Slot.WAKING)
+            val frames = CustomAnimations.frames(context, id)
+            val (count, frameMs) =
+                if (frames.isNotEmpty()) frames.size to CustomAnimations.frameDuration(context, id)
+                else (BuiltInAnimation.find(id) ?: BuiltInAnimation.REPOS).let { it.frameCount to it.frameMs }
+            val interval = frameMs * 100L / style.speed
+            return ((count - 1) * interval).coerceIn(500L, MAX_WAKING_MS)
+        }
 
         // JobScheduler plutôt qu'AlarmManager : une alarme inexacte peut arriver
         // bien après le délai, une alarme exacte demande une autorisation.

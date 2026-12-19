@@ -2,6 +2,7 @@ package com.mora.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,6 +28,7 @@ object MoraStore {
     private const val KEY_HISTORY = "chat_history"
     private const val KEY_MODE = "widget_mode"
     private const val KEY_SLOT = "current_slot"
+    private const val KEY_WAKE_UNTIL = "wake_until"
     private const val KEY_THINKING_ID = "thinking_id"
     private const val KEY_API = "gemini_api_key"
     private const val KEY_PROMPT = "system_prompt"
@@ -97,10 +99,21 @@ object MoraStore {
         prefs(context).edit().putInt(KEY_MODE, mode).apply()
     }
 
-    fun slot(context: Context): Slot = Slot.find(prefs(context).getString(KEY_SLOT, null)) ?: Slot.WAKING
+    /** Le réveil ne dure qu'un passage : ensuite Mora est au repos. */
+    fun slot(context: Context): Slot {
+        val slot = Slot.find(prefs(context).getString(KEY_SLOT, null)) ?: Slot.REST
+        if (slot != Slot.WAKING) return slot
+        // Hors de cet intervalle : réveil fini, ou téléphone redémarré depuis.
+        val left = prefs(context).getLong(KEY_WAKE_UNTIL, 0L) - SystemClock.elapsedRealtime()
+        return if (left in 1..MoraWidget.MAX_WAKING_MS) Slot.WAKING else Slot.REST
+    }
 
     fun setSlot(context: Context, slot: Slot) {
-        prefs(context).edit().putString(KEY_SLOT, slot.id).apply()
+        val editor = prefs(context).edit().putString(KEY_SLOT, slot.id)
+        if (slot == Slot.WAKING) {
+            editor.putLong(KEY_WAKE_UNTIL, SystemClock.elapsedRealtime() + MoraWidget.wakingMs(context))
+        }
+        editor.apply()
     }
 
     // --- Requête en cours ---
