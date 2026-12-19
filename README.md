@@ -8,7 +8,7 @@
 
 **Your pocket teammate, right on your Android home screen — powered by Gemini.**
 
-[![Release](https://img.shields.io/badge/Release-v1.0-289DCC?style=for-the-badge&labelColor=11151C)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.1-289DCC?style=for-the-badge&labelColor=11151C)](https://github.com/Jessy-JNKZ/MoraWidget/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&labelColor=11151C&logo=android&logoColor=white)](https://github.com/Jessy-JNKZ/MoraWidget)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&labelColor=11151C&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Gemini](https://img.shields.io/badge/AI-Gemini%20API-4285F4?style=for-the-badge&labelColor=11151C)](https://ai.google.dev/)
@@ -49,9 +49,21 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-repos.webp" alt="Animation of Mora: Idle" width="220"><br><sub><b>Idle</b></sub></td>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-travail.webp" alt="Animation of Mora: Working" width="220"><br><sub><b>Working</b></sub></td>
-    <td align="center" width="33%"><img src="app/src/main/assets/mora-jeu.webp" alt="Animation of Mora: Playing" width="220"><br><sub><b>Playing</b></sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-repos.webp" alt="Rest" width="180"><br><sub><b>Rest</b><br>Widget folded or idle</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-reveil.webp" alt="Waking up" width="180"><br><sub><b>Waking up</b><br>Once, when unfolded</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-travail.webp" alt="Thinking" width="180"><br><sub><b>Thinking</b><br>While answering</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-neutre.webp" alt="Neutral" width="180"><br><sub><b>Neutral</b><br>Factual answer</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-heureuse.webp" alt="Happy" width="180"><br><sub><b>Happy</b><br>Good news, thanks</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-en_colere.webp" alt="Angry" width="180"><br><sub><b>Angry</b><br>Indignant answer</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-triste.webp" alt="Sad" width="180"><br><sub><b>Sad</b><br>Comfort, apology</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-surprise.webp" alt="Surprised" width="180"><br><sub><b>Surprised</b><br>Unexpected news</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-jeu.webp" alt="Playful" width="180"><br><sub><b>Playful</b><br>Games, jokes</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-creation.webp" alt="Creating" width="180"><br><sub><b>Creating</b><br>Story, poem, ideas</sub></td>
+    <td align="center" width="25%"><img src="app/src/main/assets/mora-erreur.webp" alt="Error" width="180"><br><sub><b>Error</b><br>Key, network or API</sub></td>
   </tr>
 </table>
 
@@ -60,7 +72,7 @@
 ## ✨ Key Features
 
 - 🪟 **Three display modes**
-  - **Idle**: Mora large and centered, **animated**, blended into the background with a radial fade.
+  - **Idle**: Mora large and centered, **animated**, cut out over the whole widget.
   - **Split**: Mora on the left, scrollable chat history on the right.
   - **Full-Text**: tap any bubble to stretch the conversation across the whole widget.
 - 💬 **Native chat bubbles** — a `ListView` inside `RemoteViews`, Mora on the left, you on the right.
@@ -70,6 +82,7 @@
 - 🗂️ **Shared history** — the last 100 messages, identical in the widget and the app, erasable from both (tap the widget trash twice).
 - 🔑 **Bring your own key** — no API key in the source code: you enter yours in the settings. It is stored on your device, unencrypted, and excluded from backups.
 - 🎞️ **Animated widget** — a `ViewFlipper` plays a 5 s loop per situation (8 to 10 fps), with no periodic widget updates.
+- 🌅 **Wake-up** — plays once when the widget unfolds, then cross-fades to rest.
 - 📐 **Resizable**, with light and dark themes and a preview in the widget picker.
 - 🎨 **Customizable** — colors (free picker), opacity, animation speed and one animation per situation, for the widget and the app.
 - 😊 **Moods** — Gemini picks an emotion with each answer and Mora plays the matching animation.
@@ -95,7 +108,7 @@
 
 ## 🚀 Installation
 
-1. Download `morawidget.apk` from the [**Releases**](https://github.com/Jessy-JNKZ/MoraWidget/releases) tab (`v1.0`).
+1. Download `morawidget.apk` from the [**Releases**](https://github.com/Jessy-JNKZ/MoraWidget/releases) tab (`v1.1`).
 2. Install the APK on your Android device (allow installs from this source if asked).
 3. Open the **Mora** app, go to settings (`⚙`) and **save your Gemini API key**.
 4. Add the **Mora** widget to your home screen.
