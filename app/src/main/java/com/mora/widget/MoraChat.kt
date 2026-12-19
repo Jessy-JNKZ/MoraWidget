@@ -13,8 +13,6 @@ object MoraChat {
     const val JOB_REPLY = 1
     const val EXTRA_REQUEST_ID = "request_id"
 
-    private const val WIDGET_HINT = " Réponds en 2 à 3 phrases maximum, pour tenir dans un widget."
-
     /** Retourne false si une réponse est déjà en cours. */
     @Synchronized
     fun send(context: Context, text: String, fromWidget: Boolean): Boolean {
@@ -32,7 +30,7 @@ object MoraChat {
 
         // Hors ligne, le job attendrait le réseau sans rien dire : on répond tout de suite.
         if (app.getSystemService(ConnectivityManager::class.java).activeNetwork == null) {
-            finish(app, requestId, "Erreur réseau, Commander.", Slot.ERROR)
+            finish(app, requestId, app.getString(R.string.network_error), Slot.ERROR)
         } else {
             schedule(app, requestId, fromWidget)
         }
@@ -62,19 +60,19 @@ object MoraChat {
 
         val apiKey = MoraStore.apiKey(context)
         if (apiKey.isBlank()) {
-            finish(context, requestId, "Clé API manquante, Commander. Enregistre-la dans les paramètres (⚙).", Slot.ERROR)
+            finish(context, requestId, context.getString(R.string.no_api_key), Slot.ERROR)
             return
         }
 
-        val prompt = MoraStore.systemPrompt(context) + if (fromWidget) WIDGET_HINT else ""
+        val prompt = MoraStore.systemPrompt(context) + if (fromWidget) " " + context.getString(R.string.widget_hint) else ""
         try {
             val messages = conversationContext(MoraStore.history(context))
             val answer = Gemini.generate(apiKey, prompt, messages)
             finish(context, requestId, answer.text, answer.emotion)
         } catch (e: Gemini.ApiException) {
-            finish(context, requestId, "Erreur API (${e.code}), Commander.", Slot.ERROR)
+            finish(context, requestId, context.getString(R.string.api_error, e.code), Slot.ERROR)
         } catch (_: Exception) {
-            finish(context, requestId, "Erreur réseau, Commander.", Slot.ERROR)
+            finish(context, requestId, context.getString(R.string.network_error), Slot.ERROR)
         }
     }
 

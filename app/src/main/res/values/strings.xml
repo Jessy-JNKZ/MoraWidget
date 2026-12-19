@@ -1,11 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mora</string>
     <string name="mora">Mora</string>
-    <string name="toggle_view">Changer l\'affichage</string>
-    <string name="settings">Paramètres</string>
-    <string name="send">Envoyer</string>
-    <string name="write_to_mora">Écrire à Mora…</string>
-    <string name="widget_description">Discute avec Mora depuis l\'écran d\'accueil</string>
-    <string name="clear_history">Effacer la conversation</string>
-    <string name="clear_confirm">Touche encore la corbeille pour effacer</string>
+    <string name="toggle_view">Change view</string>
+    <string name="settings">Settings</string>
+    <string name="send">Send</string>
+    <string name="write_to_mora">Write to Mora…</string>
+    <string name="widget_description">Chat with Mora from your home screen</string>
+    <string name="clear_history">Clear conversation</string>
+    <string name="clear_confirm">Tap the bin again to clear</string>
+    <string name="busy">Mora is already answering, Commander.</string>
+    <string name="welcome">All set, Commander.</string>
+    <string name="no_api_key">API key missing, Commander. Save it in the settings.</string>
+    <string name="api_error">API error (%1$d), Commander.</string>
+    <string name="network_error">Network error, Commander.</string>
+    <string name="default_prompt">You are Mora, a virtual assistant and companion inspired by the gaming/ops archetype. Always address the user as \"Commander\". Reply in English, concisely and directly.</string>
+    <string name="widget_hint">Answer in 2 or 3 sentences at most, to fit in a widget.</string>
+    <string name="voice_channel">Mora\'s voice</string>
+    <string name="voice_working">Mora is answering…</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_error">Voice unavailable (%1$s).</string>
 </resources>

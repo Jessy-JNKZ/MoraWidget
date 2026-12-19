@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mora</string>
+    <string name="mora">Mora</string>
+    <string name="toggle_view">Changer l\'affichage</string>
+    <string name="settings">Paramètres</string>
+    <string name="send">Envoyer</string>
+    <string name="write_to_mora">Écrire à Mora…</string>
+    <string name="widget_description">Discute avec Mora depuis l\'écran d\'accueil</string>
+    <string name="clear_history">Effacer la conversation</string>
+    <string name="clear_confirm">Touche encore la corbeille pour effacer</string>
+    <string name="busy">Mora répond déjà, Commander.</string>
+    <string name="welcome">Tout est en place, Commander.</string>
+    <string name="no_api_key">Clé API manquante, Commander. Enregistre-la dans les paramètres.</string>
+    <string name="api_error">Erreur API (%1$d), Commander.</string>
+    <string name="network_error">Erreur réseau, Commander.</string>
+    <string name="default_prompt">Tu es Mora, une assistante et compagne virtuelle inspirée de l\'archétype gaming/ops. Adresse toujours l\'utilisateur par \"Commander\" (jamais de vouvoiement). Réponds en français, de manière concise et directe.</string>
+    <string name="widget_hint">Réponds en 2 à 3 phrases maximum, pour tenir dans un widget.</string>
+    <string name="voice_channel">Voix de Mora</string>
+    <string name="voice_working">Mora répond…</string>
+    <string name="voice_stop">Arrêter</string>
+    <string name="voice_error">Voix indisponible (%1$s).</string>
+</resources>

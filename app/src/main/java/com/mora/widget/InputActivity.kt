@@ -58,7 +58,7 @@ class InputActivity : Activity() {
                 message.isEmpty() -> finish()
                 MoraChat.send(this, message, fromWidget = true) -> finish()
                 // La saisie reste ouverte pour ne pas perdre le texte.
-                else -> Toast.makeText(this, "Mora répond déjà, Commander.", Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(this, R.string.busy, Toast.LENGTH_SHORT).show()
             }
         }
 

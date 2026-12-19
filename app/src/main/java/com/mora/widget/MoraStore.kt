@@ -31,10 +31,13 @@ object MoraStore {
     /** Au-delà, une requête est considérée comme perdue et l'anneau disparaît. */
     const val THINKING_TIMEOUT_MS = 90_000L
 
-    const val DEFAULT_PROMPT =
-        "Tu es Mora, une assistante et compagne virtuelle inspirée de l'archétype gaming/ops. " +
-            "Adresse toujours l'utilisateur par \"Commander\" (jamais de vouvoiement). " +
-            "Réponds en français, de manière concise et directe."
+    // Anciens textes par défaut, parfois enregistrés tels quels : on les ignore
+    // pour que la personnalité suive la langue du téléphone.
+    private val OLD_DEFAULT_STARTS = listOf(
+        "Tu es Mora, une assistante virtuelle gaming/ops.",
+        "Tu es Mora, une assistante et compagne virtuelle inspirée de l'archétype gaming/ops.",
+        "You are Mora, a virtual assistant and companion inspired by",
+    )
 
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -123,9 +126,17 @@ object MoraStore {
     }
 
     fun systemPrompt(context: Context): String =
-        prefs(context).getString(KEY_PROMPT, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_PROMPT
+        prefs(context).getString(KEY_PROMPT, null)?.takeIf { isCustomPrompt(context, it) }
+            ?: context.getString(R.string.default_prompt)
 
     fun setSystemPrompt(context: Context, prompt: String) {
-        prefs(context).edit().putString(KEY_PROMPT, prompt.trim()).apply()
+        val value = prompt.trim()
+        prefs(context).edit().apply {
+            if (isCustomPrompt(context, value)) putString(KEY_PROMPT, value) else remove(KEY_PROMPT)
+        }.apply()
     }
+
+    private fun isCustomPrompt(context: Context, prompt: String) =
+        prompt.isNotBlank() && prompt != context.getString(R.string.default_prompt) &&
+            OLD_DEFAULT_STARTS.none { prompt.startsWith(it) && prompt.length < 260 }
 }

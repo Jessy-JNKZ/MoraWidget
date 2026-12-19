@@ -10,7 +10,7 @@ import androidx.annotation.RequiresApi
 /** Messages affichés par le widget. */
 fun widgetMessages(context: Context): List<ChatMessage> =
     MoraStore.history(context).ifEmpty {
-        listOf(ChatMessage(ChatMessage.ROLE_MORA, "Tout est en place, Commander."))
+        listOf(ChatMessage(ChatMessage.ROLE_MORA, context.getString(R.string.welcome)))
     }
 
 private fun bubbleViews(context: Context, message: ChatMessage): RemoteViews {

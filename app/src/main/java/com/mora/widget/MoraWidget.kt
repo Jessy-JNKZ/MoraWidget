@@ -32,6 +32,7 @@ class MoraWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
+            Intent.ACTION_LOCALE_CHANGED -> updateAllWidgets(context)
             ACTION_TOGGLE_MODE -> {
                 val currentMode = MoraStore.mode(context)
                 val nextMode = when (currentMode) {
