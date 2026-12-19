@@ -183,6 +183,18 @@
     voiceStyle: ['Speaking style (optional)', 'Ton (facultatif)'], voiceStyleHint: ['e.g. cheerful and calm', 'ex. enjouée et calme'],
     voiceTest: ['Listen to a sample', 'Écouter un essai'], voiceHelp: ['Each spoken answer uses one extra Gemini request.', 'Chaque réponse parlée utilise une requête Gemini de plus.'],
     reset: ['Reset this tab', 'Réinitialiser cet onglet'], save: ['Save', 'Enregistrer'], cancel: ['Close', 'Fermer'], defaultColor: ['Default', 'Par défaut'],
+    // Ce qui déclenche chaque animation (voir MoraChat et MoraWidget).
+    when_repos: ['Widget folded, or back to rest after the delay set above.', 'Widget replié, ou retour au repos après le délai réglé ci-dessus.'],
+    when_reveil: ['When you unfold the widget or open the app.', "Quand vous dépliez le widget ou ouvrez l'application."],
+    when_travail: ['While Mora is preparing an answer.', 'Pendant que Mora prépare sa réponse.'],
+    when_erreur: ['The answer failed: no API key, no network or Gemini error.', 'La réponse a échoué : clé API absente, pas de réseau ou erreur Gemini.'],
+    when_neutre: ['Factual answer, with no particular emotion.', 'Réponse factuelle, sans émotion particulière.'],
+    when_heureuse: ['Mora judges her answer joyful: good news, thanks, compliment.', 'Mora juge sa réponse joyeuse : bonne nouvelle, remerciement, compliment.'],
+    when_en_colere: ['Mora judges her answer annoyed or indignant.', 'Mora juge sa réponse agacée ou indignée.'],
+    when_triste: ['Mora judges her answer sad or sorry: bad news, comfort.', 'Mora juge sa réponse triste ou désolée : mauvaise nouvelle, réconfort.'],
+    when_surprise: ['Mora judges her answer surprised: unexpected news.', 'Mora juge sa réponse étonnée : annonce inattendue.'],
+    when_jeu: ['Mora judges the chat playful: games, jokes, teasing.', 'Mora juge l’échange ludique : jeux, blagues, taquineries.'],
+    when_creation: ['Mora is creating or imagining: story, poem, ideas.', 'Mora crée ou imagine : histoire, poème, idées.'],
     sampleUser: ['Status report?', 'Au rapport ?'], sampleMora: ['All systems ready, Commander.', 'Systèmes prêts, Commander.'],
     repos: ['Rest', 'Repos'], reveil: ['Waking up', 'Réveil'], travail: ['Thinking', 'Réflexion'], erreur: ['Error', 'Erreur'],
     neutre: ['Neutral answer', 'Réponse neutre'], heureuse: ['Happy', 'Heureuse'], en_colere: ['Angry', 'En colère'], triste: ['Sad', 'Triste'],
@@ -331,14 +343,16 @@
       const field = document.createElement('div');
       field.className = 'field';
       const label = document.createElement('label');
-      label.className = 'label';
       label.textContent = t(slot.id);
+      const when = document.createElement('div');
+      when.className = 'label';
+      when.textContent = t('when_' + slot.id);
       const select = document.createElement('select');
       data.animations.forEach(a => select.add(new Option(animationName(a), a.id)));
       const chosen = draft.widget.anim[slot.id];
       select.value = data.animations.some(a => a.id === chosen) ? chosen : slot.fallback;
       select.onchange = () => { draft.widget.anim[slot.id] = select.value; renderPreview(select.value); };
-      field.append(label, select);
+      field.append(label, when, select);
       container.appendChild(field);
     });
   }
